@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="uz" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAYORA — FIND YOUR STAY. BOOK YOUR EXPERIENCE.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-page: #f4f7fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3f8;
+      --bg-elevated: #ffffff;
+      --bg-hover: #e2ecf6;
+      --text-primary: #0b192c;
+      --text-secondary: #3e526b;
+      --text-muted: #677b94;
+      --brand-teal: #0d9488;
+      --brand-teal-dark: #0f766e;
+      --brand-blue: #0284c7;
+      --brand-navy: #0f294a;
+      --brand-soft: #e6f6f5;
+      --brand-soft-border: #99f6e4;
+      --accent-gold: #b45309;
+      --accent-gold-soft: #fef3c7;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #ffe4e6;
+      --danger-text: #9f1239;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+      --border: #dce4ee;
+      --border-strong: #c2d0e0;
+      --shadow-xs: 0 1px 3px rgba(11, 25, 44, 0.05);
+      --shadow-sm: 0 6px 18px rgba(11, 25, 44, 0.07);
+      --shadow-md: 0 14px 34px rgba(11, 25, 44, 0.11);
+      --shadow-lg: 0 24px 60px rgba(11, 25, 44, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --ease: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #070d17;
+      --bg-surface: #0e1726;
+      --bg-subtle: #152238;
+      --bg-elevated: #121d30;
+      --bg-hover: #1d2e4a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --brand-soft: rgba(13, 148, 136, 0.2);
+      --brand-soft-border: rgba(45, 212, 191, 0.35);
+      --accent-gold: #fbbf24;
+      --accent-gold-soft: rgba(217, 119, 6, 0.22);
+      --success-bg: rgba(22, 163, 74, 0.22);
+      --success-text: #86efac;
+      --danger-bg: rgba(225, 29, 72, 0.22);
+      --danger-text: #fda4af;
+      --info-bg: rgba(2, 132, 199, 0.22);
+      --info-text: #7dd3fc;
+      --border: #1e2d45;
+      --border-strong: #2d4263;
+      --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.62);
+      --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      transition: background-color var(--ease), color var(--ease);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand-teal);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Main Header */
+    .stay-header {
+      position: sticky;
+      top: 0;
+      z-index: 95;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 1120px) {
+      .stay-header {
+        padding: 8px 24px;
+        flex-wrap: nowrap;
+      }
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-mark .teal {
+      color: var(--brand-teal);
+    }
+
+    .nav-center {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 1180px) {
+      .nav-center {
+        display: flex;
+      }
+    }
+
+    .nav-pill {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all var(--ease);
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--brand-soft);
+      color: var(--brand-teal-dark);
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .nav-pill.active {
+      color: #5eead4;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .lang-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .lang-pill-btn {
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      transition: all var(--ease);
+    }
+
+    .lang-pill-btn.active {
+      background: var(--brand-teal);
+      color: #ffffff;
+    }
+
+    .compact-select {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: all var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--brand-teal);
+    }
+
+    .count-dot {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-teal);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-trigger {
+      display: inline-flex;
+    }
+
+    @media (min-width: 1180px) {
+      .mobile-trigger {
+        display: none;
+      }
+    }
+
+    /* Mobile Navigation Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(7, 13, 23, 0.58);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: min(340px, 90vw);
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Sub-navigation Strip */
+    .subbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    @media (min-width: 1024px) {
+      .subbar {
+        padding: 8px 24px;
+      }
+    }
+
+    .subtab-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all var(--ease);
+    }
+
+    .subtab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .subtab-btn.active {
+      background: var(--brand-teal);
+      color: #ffffff;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+
+    @media (min-width: 768px) {
+      .page-wrap {
+        padding: 26px 24px 60px;
+      }
+    }
+
+    /* Hero & Search */
+    .hero-banner {
+      background: linear-gradient(125deg, #0b2545 0%, #0f4c5c 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-banner {
+        padding: 34px 30px;
+      }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(1.8rem, 4vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-p {
+      margin: 0 0 20px;
+      max-width: 740px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.96rem;
+    }
+
+    .search-box {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .search-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .search-box {
+        grid-template-columns: 1.7fr 1fr 1fr 1.2fr 1fr auto;
+        align-items: end;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: all var(--ease);
+    }
+
+    .chip-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: all var(--ease);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-blue));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--brand-teal);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-teal {
+      background: var(--brand-soft);
+      color: var(--brand-teal-dark);
+      border: 1px solid var(--brand-soft-border);
+    }
+
+    html[data-theme="dark"] .badge-teal {
+      color: #5eead4;
+    }
+
+    .badge-gold {
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+    }
+
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .card.hoverable {
+      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+    }
+
+    .card.hoverable:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--brand-teal);
+    }
+
+    .results-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .results-layout {
+        grid-template-columns: 295px minmax(0, 1fr);
+      }
+    }
+
+    .hotel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .hotel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1240px) {
+      .hotel-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Property & Room Photography Frames */
+    .media-frame {
+      position: relative;
+      width: 100%;
+      height: 166px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card.hoverable:hover .media-frame img {
+      transform: scale(1.03);
+    }
+
+    .media-overlay-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .media-pill {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 25, 44, 0.72);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .room-photo-thumb {
+      width: 104px;
+      height: 76px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--info-bg);
+      color: var(--info-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .demo-warn-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    #stayMapCanvas {
+      width: 100%;
+      height: 410px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--brand-teal);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.data-tbl th, table.data-tbl td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.data-tbl th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(7, 13, 23, 0.66);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 840px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lightbox-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: rgba(4, 8, 15, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox-bg.open {
+      display: flex;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast-card {
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--brand-teal);
+      box-shadow: var(--shadow-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .stay-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 24px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="stay-header">
+    <a href="#top" class="brand-mark" onclick="switchView('stays'); return false;">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#0d9488" />
+        <path d="M8.5 19.5V12.5C8.5 11.4 9.4 10.5 10.5 10.5H21.5C22.6 10.5 23.5 11.4 23.5 12.5V19.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M6.5 22.5H25.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+        <rect x="11.5" y="14.5" width="9" height="4.5" rx="1.5" fill="#99f6e4" />
+      </svg>
+      <span>STAY<span class="teal">ORA</span></span>
+    </a>
+
+    <nav class="nav-center" aria-label="Primary Navigation">
+      <button type="button" class="nav-pill active" data-nav="stays" onclick="switchView('stays')" data-i18n="nav_stays">Turar joylar</button>
+      <button type="button" class="nav-pill" data-nav="hotels" onclick="quickFilterType('Hotel')" data-i18n="nav_hotels">Mehmonxonalar</button>
+      <button type="button" class="nav-pill" data-nav="apartments" onclick="quickFilterType('Apartment')" data-i18n="nav_apartments">Kvartiralar</button>
+      <button type="button" class="nav-pill" data-nav="resorts" onclick="quickFilterType('Resort')" data-i18n="nav_resorts">Kurortlar</button>
+      <button type="button" class="nav-pill" data-nav="business" onclick="switchView('business')" data-i18n="nav_business">Biznes safar</button>
+      <button type="button" class="nav-pill" data-nav="destinations" onclick="switchView('destinations')" data-i18n="nav_destinations">Yo'nalishlar</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="lang-pill-group" role="group" aria-label="Interface language switcher">
+        <button type="button" class="lang-pill-btn active" id="pillUz" onclick="setLanguage('uz')">🇺🇿 UZ</button>
+        <button type="button" class="lang-pill-btn" id="pillUzCyrl" onclick="setLanguage('uz-Cyrl')">🇺🇿 ЎЗБ</button>
+        <button type="button" class="lang-pill-btn" id="pillEn" onclick="setLanguage('en')">🇺🇸 EN</button>
+        <button type="button" class="lang-pill-btn" id="pillRu" onclick="setLanguage('ru')">🇷🇺 RU</button>
+      </div>
+
+      <select id="langSelector" class="compact-select" aria-label="Language" onchange="setLanguage(this.value)">
+        <option value="uz">UZ • O'zbekcha</option>
+        <option value="uz-Cyrl">ЎЗБ • Ўзбекча</option>
+        <option value="en">EN • English</option>
+        <option value="ru">RU • Русский</option>
+      </select>
+
+      <select id="currencySelector" class="compact-select" aria-label="Currency" onchange="setCurrency(this.value)">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="UZS">UZS (so'm)</option>
+        <option value="TRY">TRY (₺)</option>
+        <option value="AED">AED (د.إ)</option>
+        <option value="RUB">RUB (₽)</option>
+      </select>
+
+      <button type="button" class="btn btn-outline btn-sm" onclick="switchView('owner')" data-i18n="btn_list_property">Mulk qo'shish</button>
+      <button type="button" class="icon-btn" onclick="switchView('favorites')" title="Favorites" aria-label="Favorites">
+        ♥<span class="count-dot" id="favBadgeCount">0</span>
+      </button>
+      <button type="button" class="icon-btn" onclick="switchView('bookings')" title="Bookings" aria-label="Bookings">
+        🧳<span class="count-dot" id="bookBadgeCount">0</span>
+      </button>
+      <button type="button" class="icon-btn" onclick="switchView('notifications')" title="Notifications & Help" aria-label="Notifications">
+        🔔<span class="count-dot" id="notifBadgeCount">2</span>
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" id="authHeaderBtn" onclick="openAuthModal()" data-i18n="btn_account">Profil</button>
+      <button type="button" class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Theme" aria-label="Theme">🌙</button>
+      <button type="button" class="icon-btn mobile-trigger" onclick="openMobileMenu()" title="Menu" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="mobileMenuBackdrop" onclick="if(event.target===this) closeMobileMenu()">
+    <aside class="drawer-panel" aria-label="Mobile menu">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong data-i18n="menu_title">STAYORA Menyusi</strong>
+        <button type="button" class="icon-btn" onclick="closeMobileMenu()" aria-label="Close">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="setLanguage('uz'); closeMobileMenu();">🇺🇿 O'zbekcha</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setLanguage('uz-Cyrl'); closeMobileMenu();">🇺🇿 Ўзбекча</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setLanguage('en'); closeMobileMenu();">🇺🇸 English</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setLanguage('ru'); closeMobileMenu();">🇷🇺 Русский</button>
+      </div>
+      <div style="display:grid; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('stays'); closeMobileMenu();" data-i18n="sub_search">Qidiruv va Turar joy</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('rooms'); closeMobileMenu();" data-i18n="sub_rooms">Xonalar va Lyuks (45+)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('business'); closeMobileMenu();" data-i18n="sub_business">Biznes va VIP</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('destinations'); closeMobileMenu();" data-i18n="sub_destinations">Yo'nalishlar</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('promotions'); closeMobileMenu();" data-i18n="sub_promotions">Chegirmalar va Kupon</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('favorites'); closeMobileMenu();" data-i18n="sub_favorites">Sevimli va Solishtirish</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('bookings'); closeMobileMenu();" data-i18n="sub_bookings">Bronlarim</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('reviews'); closeMobileMenu();" data-i18n="sub_reviews">Mehmon sharhlari</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('owner'); closeMobileMenu();" data-i18n="sub_owner">Mehmonxona egasi</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('admin'); closeMobileMenu();" data-i18n="sub_admin">Admin panel</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('notifications'); closeMobileMenu();" data-i18n="sub_help">Bildirishnoma va Yordam</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="subbar" role="navigation" aria-label="Platform sections">
+    <button type="button" class="subtab-btn active" data-sub="stays" onclick="switchView('stays')" data-i18n="sub_search">Qidiruv va Turar joy</button>
+    <button type="button" class="subtab-btn" data-sub="rooms" onclick="switchView('rooms')" data-i18n="sub_rooms">Xonalar va Lyuks (45+)</button>
+    <button type="button" class="subtab-btn" data-sub="business" onclick="switchView('business')" data-i18n="sub_business">Biznes va VIP</button>
+    <button type="button" class="subtab-btn" data-sub="destinations" onclick="switchView('destinations')" data-i18n="sub_destinations">Yo'nalishlar</button>
+    <button type="button" class="subtab-btn" data-sub="promotions" onclick="switchView('promotions')" data-i18n="sub_promotions">Chegirmalar va Kupon</button>
+    <button type="button" class="subtab-btn" data-sub="favorites" onclick="switchView('favorites')" data-i18n="sub_favorites">Sevimli va Solishtirish</button>
+    <button type="button" class="subtab-btn" data-sub="bookings" onclick="switchView('bookings')" data-i18n="sub_bookings">Bronlarim</button>
+    <button type="button" class="subtab-btn" data-sub="reviews" onclick="switchView('reviews')" data-i18n="sub_reviews">Mehmon sharhlari</button>
+    <button type="button" class="subtab-btn" data-sub="owner" onclick="switchView('owner')" data-i18n="sub_owner">Mehmonxona egasi</button>
+    <button type="button" class="subtab-btn" data-sub="admin" onclick="switchView('admin')" data-i18n="sub_admin">Admin panel</button>
+    <button type="button" class="subtab-btn" data-sub="notifications" onclick="switchView('notifications')" data-i18n="sub_help">Bildirishnoma va Yordam</button>
+  </div>
+
+  <main id="top" class="page-wrap">
+    <section class="hero-banner">
+      <span class="hero-kicker">✦ STAYORA • FIND YOUR STAY. BOOK YOUR EXPERIENCE.</span>
+      <h1 class="hero-h1" data-i18n="hero_headline">MUKAMMAL TURAR JOYINGIZNI TOPING.</h1>
+      <p class="hero-p" data-i18n="hero_desc">Dunyo bo'ylab eng yaxshi mehmonxonalar, hashamatli kurortlar, qulay kvartiralar va unutilmas manzillarni kashf eting.</p>
+
+      <form class="search-box" onsubmit="handleHeroSearch(event)" novalidate>
+        <div class="field-group">
+          <label for="searchDestInput" class="field-label" data-i18n="lbl_dest">Manzil / Shahar / Davlat / Mehmonxona</label>
+          <input type="text" id="searchDestInput" class="input-ctrl" list="popularDestList" placeholder="Tashkent, Samarkand, Bukhara, Istanbul, Dubai..." oninput="syncSearchFilters()" />
+          <datalist id="popularDestList">
+            <option value="Tashkent"></option>
+            <option value="Samarkand"></option>
+            <option value="Bukhara"></option>
+            <option value="Istanbul"></option>
+            <option value="Dubai"></option>
+            <option value="Paris"></option>
+            <option value="London"></option>
+            <option value="Rome"></option>
+            <option value="Tokyo"></option>
+            <option value="Maldives"></option>
+          </datalist>
+        </div>
+
+        <div class="field-group">
+          <label for="checkInInput" class="field-label" data-i18n="lbl_checkin">Kirish sanasi</label>
+          <input type="date" id="checkInInput" class="input-ctrl" onchange="validateSearchDates()" />
+        </div>
+
+        <div class="field-group">
+          <label for="checkOutInput" class="field-label" data-i18n="lbl_checkout">Chiqish sanasi</label>
+          <input type="date" id="checkOutInput" class="input-ctrl" onchange="validateSearchDates()" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-i18n="lbl_guests">Kattalar • Bolalar • Xonalar</span>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+            <input type="number" id="adultsInput" class="input-ctrl" min="1" max="12" value="2" title="Adults" aria-label="Adults" />
+            <input type="number" id="childrenInput" class="input-ctrl" min="0" max="8" value="0" title="Children" aria-label="Children" />
+            <input type="number" id="roomsInput" class="input-ctrl" min="1" max="8" value="1" title="Rooms" aria-label="Rooms" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="searchRoomTypeSelect" class="field-label" data-i18n="lbl_room_type">Xona turi</label>
+          <select id="searchRoomTypeSelect" class="select-ctrl">
+            <option value="all" data-i18n="all_room_types">Barcha xona turlari</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" data-i18n="btn_search">Qidirish</button>
+      </form>
+
+      <div id="searchDateAlert" class="demo-warn-box" style="display:none; margin-top:10px; margin-bottom:0;"></div>
+
+      <div class="chips-row">
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Tashkent')">Tashkent</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Samarkand')">Samarkand</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Bukhara')">Bukhara</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Istanbul')">Istanbul</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Dubai')">Dubai</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Paris')">Paris</button>
+        <button type="button" class="chip-btn" onclick="applyQuickDest('Maldives')">Maldives</button>
+      </div>
+    </section>
+
+    <div id="activeViewContainer"></div>
+  </main>
+
+  <div class="modal-bg" id="hotelModalBg" onclick="if(event.target===this) closeHotelModal()">
+    <div class="modal-box" id="hotelModalContent" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="modal-bg" id="bookingModalBg" onclick="if(event.target===this) closeBookingModal()">
+    <div class="modal-box" id="bookingModalContent" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="modal-bg" id="authModalBg" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-box" style="max-width:480px;" id="authModalContent" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="lightbox-bg" id="lightboxBg" onclick="if(event.target===this) closeLightbox()">
+    <div style="max-width:860px; width:100%; display:grid; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; color:#ffffff;">
+        <span id="lightboxCaption" style="font-weight:700; font-size:0.95rem;"></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeLightbox()">✕ Close</button>
+      </div>
+      <div id="lightboxArtSlot"></div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="stepLightbox(-1)">← Previous</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="stepLightbox(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <footer class="stay-footer">
+    <div style="max-width:1380px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+      <div>
+        <strong>STAYORA</strong> — "FIND YOUR STAY. BOOK YOUR EXPERIENCE." • <span data-i18n="footer_note">Namuna valyuta kurslari va simulyatsiya qilingan demo bronlar (haqiqiy to'lov olinmaydi).</span>
+      </div>
+      <div>© 2026 STAYORA • localStorage demo.</div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const STAY_STORAGE_KEY = 'stayora_platform_v3';
+
+    const LANG_META = {
+      uz: { dir: 'ltr', label: "O'zbekcha (Lotin)" },
+      'uz-Cyrl': { dir: 'ltr', label: 'Ўзбекча (Кирилл)' },
+      en: { dir: 'ltr', label: 'English' },
+      ru: { dir: 'ltr', label: 'Русский' }
+    };
+
+    const I18N = {
+      uz: {
+        nav_stays: 'Turar joylar',
+        nav_hotels: 'Mehmonxonalar',
+        nav_apartments: 'Kvartiralar',
+        nav_resorts: 'Kurortlar',
+        nav_business: 'Biznes safar',
+        nav_destinations: "Yo'nalishlar",
+        btn_list_property: "Mulk qo'shish",
+        btn_account: 'Profil',
+        sub_search: 'Qidiruv va Turar joy',
+        sub_rooms: 'Xonalar va Lyuks (45+)',
+        sub_business: 'Biznes va VIP',
+        sub_destinations: "Yo'nalishlar",
+        sub_promotions: 'Chegirmalar va Kupon',
+        sub_favorites: 'Sevimli va Solishtirish',
+        sub_bookings: 'Bronlarim',
+        sub_reviews: 'Mehmon sharhlari',
+        sub_owner: 'Mehmonxona egasi',
+        sub_admin: 'Admin panel',
+        sub_help: 'Bildirishnoma va Yordam',
+        menu_title: 'STAYORA Menyusi',
+        hero_headline: 'MUKAMMAL TURAR JOYINGIZNI TOPING.',
+        hero_desc: "Dunyo bo'ylab eng yaxshi mehmonxonalar, hashamatli kurortlar, qulay kvartiralar va unutilmas manzillarni kashf eting.",
+        lbl_dest: 'Manzil / Shahar / Davlat / Mehmonxona',
+        lbl_checkin: 'Kirish sanasi',
+        lbl_checkout: 'Chiqish sanasi',
+        lbl_guests: 'Kattalar • Bolalar • Xonalar',
+        lbl_room_type: 'Xona turi',
+        all_room_types: 'Barcha xona turlari',
+        btn_search: 'Qidirish',
+        footer_note: "Namuna valyuta kurslari va simulyatsiya qilingan demo bronlar (haqiqiy to'lov olinmaydi)."
+      },
+      'uz-Cyrl': {
+        nav_stays: 'Турар жойлар',
+        nav_hotels: 'Меҳмонхоналар',
+        nav_apartments: 'Квартиралар',
+        nav_resorts: 'Курортлар',
+        nav_business: 'Бизнес сафар',
+        nav_destinations: 'Йўналишлар',
+        btn_list_property: 'Мулк қўшиш',
+        btn_account: 'Профил',
+        sub_search: 'Қидирув ва Турар жой',
+        sub_rooms: 'Хоналар ва Люкс (45+)',
+        sub_business: 'Бизнес ва VIP',
+        sub_destinations: 'Йўналишлар',
+        sub_promotions: 'Чегирмалар ва Купон',
+        sub_favorites: 'Севимли ва Солиштириш',
+        sub_bookings: 'Бронларим',
+        sub_reviews: 'Меҳмон шарҳлари',
+        sub_owner: 'Меҳмонхона эгаси',
+        sub_admin: 'Админ панел',
+        sub_help: 'Билдиришнома ва Ёрдам',
+        menu_title: 'STAYORA Менюси',
+        hero_headline: 'МУКАММАЛ ТУРАР ЖОЙИНГИЗНИ ТОПИНГ.',
+        hero_desc: 'Дунё бўйлаб энг яхши меҳмонхоналар, ҳашаматли курортлар, қулай квартиралар ва унутилмас манзилларни кашф этинг.',
+        lbl_dest: 'Манзил / Шаҳар / Давлат / Меҳмонхона',
+        lbl_checkin: 'Кириш санаси',
+        lbl_checkout: 'Чиқиш санаси',
+        lbl_guests: 'Катталар • Болалар • Хоналар',
+        lbl_room_type: 'Хона тури',
+        all_room_types: 'Барча хона турлари',
+        btn_search: 'Қидириш',
+        footer_note: 'Намуна валюта курслари ва симуляция қилинган демо бронлар (ҳақиқий тўлов олинмайди).'
+      },
+      en: {
+        nav_stays: 'Stays',
+        nav_hotels: 'Hotels',
+        nav_apartments: 'Apartments',
+        nav_resorts: 'Resorts',
+        nav_business: 'Business Stays',
+        nav_destinations: 'Destinations',
+        btn_list_property: 'List Property',
+        btn_account: 'Account',
+        sub_search: 'Search & Stays',
+        sub_rooms: 'Rooms & Suites (45+)',
+        sub_business: 'Business & VIP',
+        sub_destinations: 'Destinations',
+        sub_promotions: 'Promotions & Coupons',
+        sub_favorites: 'Favorites & Compare',
+        sub_bookings: 'My Bookings',
+        sub_reviews: 'Guest Reviews',
+        sub_owner: 'Owner Dashboard',
+        sub_admin: 'Admin Dashboard',
+        sub_help: 'Notifications & Help',
+        menu_title: 'STAYORA Menu',
+        hero_headline: 'DISCOVER YOUR PERFECT STAY.',
+        hero_desc: 'Find the best hotels, luxury resorts, comfortable apartments, and unforgettable destinations around the world.',
+        lbl_dest: 'Destination / City / Country / Hotel',
+        lbl_checkin: 'Check-in Date',
+        lbl_checkout: 'Check-out Date',
+        lbl_guests: 'Adults • Children • Rooms',
+        lbl_room_type: 'Room Type',
+        all_room_types: 'All Room Types',
+        btn_search: 'Search',
+        footer_note: 'Sample demo exchange rates & simulated bookings (no real charges).'
+      },
+      ru: {
+        nav_stays: 'Жильё',
+        nav_hotels: 'Отели',
+        nav_apartments: 'Апартаменты',
+        nav_resorts: 'Курорты',
+        nav_business: 'Бизнес-поездки',
+        nav_destinations: 'Направления',
+        btn_list_property: 'Добавить объект',
+        btn_account: 'Аккаунт',
+        sub_search: 'Поиск и отели',
+        sub_rooms: 'Номера и люксы (45+)',
+        sub_business: 'Бизнес и VIP',
+        sub_destinations: 'Направления',
+        sub_promotions: 'Акции и купоны',
+        sub_favorites: 'Избранное и сравнение',
+        sub_bookings: 'Мои бронирования',
+        sub_reviews: 'Отзывы гостей',
+        sub_owner: 'Кабинет отельера',
+        sub_admin: 'Админ-панель',
+        sub_help: 'Уведомления и помощь',
+        menu_title: 'Меню STAYORA',
+        hero_headline: 'НАЙДИТЕ СВОЙ ИДЕАЛЬНЫЙ ОТДЫХ.',
+        hero_desc: 'Выбирайте лучшие отели, курортные комплексы, уютные апартаменты и популярные направления по всему миру.',
+        lbl_dest: 'Направление / Город / Страна / Отель',
+        lbl_checkin: 'Дата заезда',
+        lbl_checkout: 'Дата выезда',
+        lbl_guests: 'Взрослые • Дети • Номера',
+        lbl_room_type: 'Тип номера',
+        all_room_types: 'Все типы номеров',
+        btn_search: 'Найти',
+        footer_note: 'Демо-курсы валют и симуляция бронирований (реальные списания не производятся).'
+      }
+    };
+
+    function transliterateUzToCyrl(text) {
+      if (!text) return '';
+      const digraphs = [
+        ['sh', 'ш'], ['ch', 'ч'], ['yo', 'ё'], ['ya', 'я'], ['yu', 'ю'],
+        ['ye', 'е'], ['o‘', 'ў'], ['o’', 'ў'], ['g‘', 'ғ'], ['g’', 'ғ'],
+        ['SH', 'Ш'], ['CH', 'Ч'], ['YO', 'Ё'], ['YA', 'Я'], ['YU', 'Ю'],
+        ['YE', 'Е'], ['O‘', 'Ў'], ['O’', 'Ў'], ['G‘', 'Ғ'], ['G’', 'Ғ']
+      ];
+      let out = String(text);
+      digraphs.forEach(([lat, cyr]) => {
+        out = out.split(lat).join(cyr);
+      });
+      const map = {
+        a: 'а', b: 'б', d: 'д', e: 'э', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж',
+        k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'қ', r: 'р', s: 'с',
+        t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з',
+        A: 'А', B: 'Б', D: 'Д', E: 'Э', F: 'Ф', G: 'Г', H: 'Ҳ', I: 'И', J: 'Ж',
+        K: 'К', L: 'Л', M: 'М', N: 'Н', O: 'О', P: 'П', Q: 'Қ', R: 'Р', S: 'С',
+        T: 'Т', U: 'У', V: 'В', X: 'Х', Y: 'Й', Z: 'З'
+      };
+      return out.split('').map((ch) => (map[ch] !== undefined ? map[ch] : ch)).join('');
+    }
+
+    function localizeText(text) {
+      if (!text) return '';
+      return state && state.lang === 'uz-Cyrl' ? transliterateUzToCyrl(text) : String(text);
+    }
+
+    // Clearly labeled illustrative demo conversion rates relative to USD
+    const CURRENCY_RATES = {
+      USD: { symbol: '$', rate: 1 },
+      EUR: { symbol: '€', rate: 0.92 },
+      GBP: { symbol: '£', rate: 0.79 },
+      UZS: { symbol: "so'm ", rate: 12850 },
+      TRY: { symbol: '₺', rate: 34.5 },
+      AED: { symbol: 'AED ', rate: 3.67 },
+      RUB: { symbol: '₽', rate: 98 }
+    };
+
+    const ROOM_TYPES_LIST = [
+      'Single Room', 'Double Room', 'Twin Room', 'Triple Room', 'Quadruple Room',
+      'Standard Room', 'Deluxe Room', 'Business Room', 'VIP Room', 'Family Room',
+      'Junior Suite', 'Executive Suite', 'Presidential Suite', 'Apartment', 'Luxury Villa'
+    ];
+
+    const AMENITIES_LIST = [
+      'Free Wi-Fi', 'Swimming Pool', 'Breakfast', 'Restaurant', 'Parking',
+      'Air Conditioning', 'Gym', 'Spa', 'Airport Transfer', 'Laundry',
+      '24/7 Reception', 'Pet Friendly'
+    ];
+
+    const PROMOTIONS_DATA = [
+      { code: 'STAY10', title: 'Early Bird & Member Savings', discountPct: 10, validUntil: '2026-12-31', scope: 'All participating stays', terms: 'Demo coupon: applies 10% simulated discount at checkout.' },
+      { code: 'WEEKEND15', title: 'Weekend Escape Deal', discountPct: 15, validUntil: '2026-12-31', scope: 'Hotels, Resorts & Villas', terms: 'Demo coupon: applies 15% simulated discount on room subtotal.' },
+      { code: 'SILK20', title: 'Silk Road & City Explorer', discountPct: 20, validUntil: '2026-12-31', scope: 'Selected regional & city properties', terms: 'Demo coupon: applies 20% simulated discount in demo checkout.' }
+    ];
+
+    const DESTINATIONS_DATA = [
+      { city: 'Tashkent', country: 'Uzbekistan', desc: 'Modern boulevards, Amir Timur Square, Chorsu Bazaar, and contemporary hospitality hubs.', attractions: 'Chorsu Bazaar, Khast Imam Square, Tashkent TV Tower', avgUsd: 88, photoKey: 'city' },
+      { city: 'Samarkand', country: 'Uzbekistan', desc: 'Registan Square, Shah-i-Zinda complex, and timeless Timurid architecture along the Silk Road.', attractions: 'Registan Ensemble, Bibi-Khanym Mosque, Gur-e-Amir', avgUsd: 96, photoKey: 'heritage' },
+      { city: 'Bukhara', country: 'Uzbekistan', desc: 'Living open-air heritage town with Lyabi-Hauz, Kalyan Minaret, and traditional courtyard stays.', attractions: 'Poi Kalyan, Ark of Bukhara, Lyabi-Hauz', avgUsd: 74, photoKey: 'courtyard' },
+      { city: 'Istanbul', country: 'Turkey', desc: 'Where Europe meets Asia across the Bosphorus with historic bazaars and waterfront hotels.', attractions: 'Hagia Sophia, Grand Bazaar, Galata Tower', avgUsd: 135, photoKey: 'waterfront' },
+      { city: 'Dubai', country: 'United Arab Emirates', desc: 'Futuristic skyline, desert resorts, beachfront promenades, and luxury shopping districts.', attractions: 'Burj Khalifa, Dubai Marina, Palm Jumeirah', avgUsd: 210, photoKey: 'luxury' },
+      { city: 'Paris', country: 'France', desc: 'Classic Haussmann avenues, art museums, cafes, and views along the River Seine.', attractions: 'Louvre Museum, Eiffel Tower, Le Marais', avgUsd: 225, photoKey: 'boutique' },
+      { city: 'Rome', country: 'Italy', desc: 'Ancient piazzas, trattorias, fountains, and walkable historic neighborhoods.', attractions: 'Colosseum, Trevi Fountain, Piazza Navona', avgUsd: 175, photoKey: 'heritage' },
+      { city: 'Berlin', country: 'Germany', desc: 'Creative districts, green parks, modern business hubs, and museum islands.', attractions: 'Brandenburg Gate, Museum Island, Tiergarten', avgUsd: 148, photoKey: 'business' },
+      { city: 'Barcelona', country: 'Spain', desc: 'Mediterranean coastline, Gothic Quarter lanes, and modernist architectural landmarks.', attractions: 'Sagrada Familia, Park Guell, Barceloneta', avgUsd: 168, photoKey: 'resort' },
+      { city: 'London', country: 'United Kingdom', desc: 'Royal parks, West End theaters, Thames bridges, and vibrant neighborhood stays.', attractions: 'Tower Bridge, British Museum, Hyde Park', avgUsd: 235, photoKey: 'city' },
+      { city: 'New York', country: 'United States', desc: 'Iconic skyline, Central Park, Broadway, and five boroughs of diverse dining and culture.', attractions: 'Central Park, Times Square, Brooklyn Bridge', avgUsd: 260, photoKey: 'business' },
+      { city: 'Tokyo', country: 'Japan', desc: 'Precision transit, serene shrines, neon districts, and refined minimalist rooms.', attractions: 'Senso-ji Temple, Shibuya Crossing, Ueno Park', avgUsd: 185, photoKey: 'modern' },
+      { city: 'Bangkok', country: 'Thailand', desc: 'Riverfront temples, night markets, rooftop views, and warm Thai hospitality.', attractions: 'Grand Palace, Wat Arun, Lumpini Park', avgUsd: 92, photoKey: 'pool' },
+      { city: 'Male', country: 'Maldives', desc: 'Crystal-clear lagoons, overwater and beachfront villas, and tranquil island escapes.', attractions: 'North Male Atoll, Coral Reefs, Lagoon Pier', avgUsd: 390, photoKey: 'villa' },
+      { city: 'Tbilisi', country: 'Georgia', desc: 'Sulfur bathhouses, Old Town balconies, hillside fortresses, and warm Caucasus hospitality.', attractions: 'Old Tbilisi, Narikala Fortress, Bridge of Peace', avgUsd: 82, photoKey: 'courtyard' },
+      { city: 'Baku', country: 'Azerbaijan', desc: 'Flame Towers, Caspian Sea boulevard, and walled Icherisheher old city.', attractions: 'Icherisheher, Baku Boulevard, Highland Park', avgUsd: 105, photoKey: 'waterfront' }
+    ];
+
+    // Distinct hotel exterior/pool/interior photo sets by scene type + offline SVG fallback
+    const HOTEL_PHOTO_SETS = {
+      luxury: [
+        'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      resort: [
+        'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      pool: [
+        'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/338504/pexels-photo-338504.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      business: [
+        'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      boutique: [
+        'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      city: [
+        'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      waterfront: [
+        'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      villa: [
+        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/1732414/pexels-photo-1732414.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      heritage: [
+        'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/2034335/pexels-photo-2034335.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      courtyard: [
+        'https://images.unsplash.com/photo-1590490359854-dfba19688d70?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      modern: [
+        'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/271619/pexels-photo-271619.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ]
+    };
+
+    const ROOM_PHOTO_SETS = {
+      'Single Room': [
+        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Double Room': [
+        'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Twin Room': [
+        'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/271619/pexels-photo-271619.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Triple Room': [
+        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/262048/pexels-photo-262048.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Quadruple Room': [
+        'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/279746/pexels-photo-279746.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Standard Room': [
+        'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Deluxe Room': [
+        'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Business Room': [
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'VIP Room': [
+        'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Family Room': [
+        'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/279746/pexels-photo-279746.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Junior Suite': [
+        'https://images.unsplash.com/photo-1590490359854-dfba19688d70?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Executive Suite': [
+        'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Presidential Suite': [
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Apartment': [
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ],
+      'Luxury Villa': [
+        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80',
+        'https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=900'
+      ]
+    };
+
+    const OFFLINE_PHOTO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b2545"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+        <rect width="800" height="450" fill="url(#bg)"/>
+        <rect x="170" y="120" width="460" height="210" rx="20" fill="#ffffff" fill-opacity="0.14"/>
+        <circle cx="400" cy="200" r="36" fill="#99f6e4" fill-opacity="0.35"/>
+        <text x="400" y="285" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="22" font-weight="800">STAYORA PHOTOGRAPHY</text>
+      </svg>`
+    );
+
+    const PHOTO_SCENE_KEYS = Object.keys(HOTEL_PHOTO_SETS);
+
+    function getHotelPhotoUrl(hotel, variantIndex = 0) {
+      const key = (hotel && hotel.photoKey && HOTEL_PHOTO_SETS[hotel.photoKey]) ? hotel.photoKey : 'luxury';
+      const list = HOTEL_PHOTO_SETS[key];
+      return list[variantIndex % list.length] || OFFLINE_PHOTO_SVG;
+    }
+
+    function getRoomPhotoUrl(room, variantIndex = 0) {
+      const key = (room && room.roomType && ROOM_PHOTO_SETS[room.roomType]) ? room.roomType : 'Deluxe Room';
+      const list = ROOM_PHOTO_SETS[key];
+      return list[variantIndex % list.length] || OFFLINE_PHOTO_SVG;
+    }
+
+    function handlePhotoFallback(imgEl) {
+      if (!imgEl) return;
+      const step = Number(imgEl.getAttribute('data-fb-step') || '0');
+      const kind = imgEl.getAttribute('data-photo-kind') || 'hotel';
+      const key = imgEl.getAttribute('data-photo-key') || 'luxury';
+      const set = kind === 'room'
+        ? (ROOM_PHOTO_SETS[key] || ROOM_PHOTO_SETS['Deluxe Room'])
+        : (HOTEL_PHOTO_SETS[key] || HOTEL_PHOTO_SETS.luxury);
+      if (step === 0 && set[1]) {
+        imgEl.setAttribute('data-fb-step', '1');
+        imgEl.src = set[1];
+      } else if (imgEl.src !== OFFLINE_PHOTO_SVG) {
+        imgEl.setAttribute('data-fb-step', '2');
+        imgEl.src = OFFLINE_PHOTO_SVG;
+      }
+    }
+
+    function renderHotelPhotoCard(hotel, heightPx = 166) {
+      const url = getHotelPhotoUrl(hotel, 0);
+      return `
+        <div class="media-frame" style="height:${heightPx}px;">
+          <img src="${url}" data-photo-kind="hotel" data-photo-key="${hotel.photoKey || 'luxury'}" data-fb-step="0" alt="${hotel.name} in ${hotel.city}" loading="lazy" onerror="handlePhotoFallback(this)" />
+          <div class="media-overlay-top">
+            <span class="media-pill">${hotel.propertyType} • ${'★'.repeat(hotel.stars)}</span>
+            <span class="media-pill">${hotel.city}, ${hotel.country}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildInitialHotels() {
+      const seeds = [
+        ['Uzbekistan', 'Tashkent', 'Yunusabad', 'Hotel', 5, 9.3, 412, 128, 41.328, 69.286, 'Tashkent Crown Grand Hotel', 'Modern central hotel near Yunusabad business district with indoor pool and executive rooms.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Uzbekistan', 'Tashkent', 'Mirabad', 'Business Hotel', 4, 8.9, 284, 94, 41.298, 69.272, 'Mirabad Executive Suites & Stay', 'Work-focused hotel in Mirabad with quiet desks, meeting rooms, and fast fiber connectivity.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Airport Transfer','Laundry','24/7 Reception'], false, true, true, true],
+        ['Uzbekistan', 'Tashkent', 'Yakkasaray', 'Apartment', 4, 8.7, 156, 76, 41.286, 69.248, 'Yakkasaray Residence Apartments', 'Spacious furnished apartments with kitchenettes suited for families and extended city stays.', ['Free Wi-Fi','Parking','Air Conditioning','Laundry','24/7 Reception','Pet Friendly'], true, true, false, true],
+        ['Uzbekistan', 'Samarkand', 'Registan Area', 'Boutique Hotel', 4, 9.4, 340, 102, 39.654, 66.975, 'Registan Courtyard Boutique Stay', 'Courtyard boutique stay steps from Samarkand landmarks with terrace breakfast and garden shade.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Uzbekistan', 'Samarkand', 'Siyob', 'Luxury Hotel', 5, 9.5, 495, 165, 39.662, 66.988, 'Samarkand Silk Palace & Spa', 'Luxury flagship property blending Silk Road motifs with spa wellness and panoramic views.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Uzbekistan', 'Bukhara', 'Lyabi-Hauz', 'Guest House', 3, 9.1, 219, 58, 39.774, 64.428, 'Lyabi Heritage Guest House', 'Welcoming traditional guest house near Lyabi-Hauz pond with homemade morning spreads.', ['Free Wi-Fi','Breakfast','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Uzbekistan', 'Bukhara', 'Old City', 'Hotel', 4, 8.8, 178, 72, 39.768, 64.415, 'Kalyan Arch Hotel Bukhara', 'Comfortable hotel near historic Bukhara lanes offering quiet rooms and guided tour desk.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','24/7 Reception'], true, true, false, true],
+        ['Turkey', 'Istanbul', 'Sultanahmet', 'Boutique Hotel', 4, 9.1, 520, 134, 41.006, 28.977, 'Bosphorus Gate Boutique Hotel', 'Charming Sultanahmet property with rooftop terrace overlooking historic domes and straits.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Turkey', 'Istanbul', 'Levent', 'Business Hotel', 5, 9.0, 610, 178, 41.081, 29.012, 'Levent Tower Business Hotel', 'High-rise business hotel in Istanbul financial hub with conference suites and wellness club.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','24/7 Reception'], false, true, true, true],
+        ['Turkey', 'Antalya', 'Lara Beach', 'Resort', 5, 9.2, 740, 192, 36.854, 30.822, 'Lara Sun & Sea Resort', 'Coastal family resort on Antalya shore with pools, kids club, and all-day dining.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Turkey', 'Antalya', 'Kaleici', 'Guest House', 3, 8.6, 190, 66, 36.884, 30.705, 'Kaleici Harbor Guest House', 'Cozy stone guest house inside Antalya old harbor with garden courtyard.', ['Free Wi-Fi','Breakfast','Air Conditioning','24/7 Reception','Pet Friendly'], true, true, false, true],
+        ['United Arab Emirates', 'Dubai', 'Downtown Dubai', 'Luxury Hotel', 5, 9.4, 890, 265, 25.197, 55.274, 'Downtown Boulevard Royal Hotel', 'Luxury tower near Downtown fountains with skyline suites, spa, and infinity pool.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['United Arab Emirates', 'Dubai', 'Dubai Marina', 'Apartment', 4, 8.9, 430, 155, 25.080, 55.140, 'Marina Waterfront Serviced Flats', 'Modern marina apartments with balcony views, gym access, and flexible check-in.', ['Free Wi-Fi','Swimming Pool','Parking','Air Conditioning','Gym','Laundry','24/7 Reception'], true, true, false, true],
+        ['United Arab Emirates', 'Dubai', 'Palm Jumeirah', 'Villa', 5, 9.6, 312, 420, 25.112, 55.139, 'Palm Lagoon Private Villas', 'Private beachfront villas with pool deck, spacious living areas, and butler service.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Saudi Arabia', 'Mecca', 'Al Haram', 'Family Hotel', 5, 9.2, 950, 215, 21.422, 39.826, 'Haram Plaza Family & Suites', 'Spacious family rooms and suites designed for comfort and convenience near central landmarks.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Laundry','24/7 Reception'], true, true, true, true],
+        ['Saudi Arabia', 'Riyadh', 'Olaya', 'Business Hotel', 5, 9.0, 460, 188, 24.700, 46.685, 'Olaya Horizon Business Hotel', 'Contemporary business property in Olaya with executive lounge and meeting facilities.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Airport Transfer','24/7 Reception'], false, true, true, true],
+        ['France', 'Paris', 'Le Marais', 'Boutique Hotel', 4, 9.0, 540, 210, 48.857, 2.361, 'Maison Marais Paris', 'Stylish Parisian boutique hotel in historic Le Marais with classic charm.', ['Free Wi-Fi','Breakfast','Air Conditioning','24/7 Reception','Pet Friendly'], true, true, true, true],
+        ['France', 'Paris', 'Champ de Mars', 'Hotel', 4, 8.8, 415, 195, 48.856, 2.298, 'Seine View Grand Hotel Paris', 'Well-located hotel near Left Bank boulevards with quiet rooms and bistro.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Laundry','24/7 Reception'], true, false, true, true],
+        ['Italy', 'Rome', 'Centro Storico', 'Boutique Hotel', 4, 9.1, 630, 182, 41.898, 12.476, 'Piazza Navona Heritage Stay', 'Central Roman stay within walking distance of historic squares and cafes.', ['Free Wi-Fi','Breakfast','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Italy', 'Rome', 'Trastevere', 'Apartment', 4, 8.9, 275, 142, 41.889, 12.469, 'Trastevere Cobble Apartments', 'Warm neighborhood apartments in lively Trastevere with full kitchen amenities.', ['Free Wi-Fi','Air Conditioning','Laundry','Pet Friendly'], true, true, false, true],
+        ['Germany', 'Berlin', 'Mitte', 'Business Hotel', 4, 8.9, 510, 146, 52.520, 13.405, 'Mitte Hub Hotel Berlin', 'Clean modern hotel in Berlin-Mitte with ergonomic desks and fast Wi-Fi.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','Gym','24/7 Reception','Pet Friendly'], true, true, true, true],
+        ['Germany', 'Berlin', 'Kreuzberg', 'Hostel', 3, 8.4, 380, 44, 52.499, 13.418, 'Spree Social Hostel & Rooms', 'Friendly social hostel and private rooms with lounge space and bike rentals.', ['Free Wi-Fi','Laundry','24/7 Reception','Pet Friendly'], true, true, false, true],
+        ['Spain', 'Barcelona', 'Eixample', 'Hotel', 4, 9.0, 590, 162, 41.391, 2.165, 'Eixample Modernista Hotel', 'Bright hotel in Eixample grid featuring sunlit rooms and Mediterranean breakfast.', ['Free Wi-Fi','Swimming Pool','Breakfast','Air Conditioning','Gym','24/7 Reception'], true, true, true, true],
+        ['Spain', 'Barcelona', 'Barceloneta', 'Apartment', 4, 8.7, 240, 149, 41.380, 2.189, 'Barceloneta Breeze Flats', 'Coastal apartments near the waterfront promenade ideal for couples and groups.', ['Free Wi-Fi','Air Conditioning','Laundry','24/7 Reception'], true, false, false, true],
+        ['United Kingdom', 'London', 'South Bank', 'Business Hotel', 4, 8.9, 680, 224, 51.503, -0.114, 'Southbank Premier Hotel London', 'Convenient London base near river walks, rail links, and business venues.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Gym','24/7 Reception'], true, true, true, true],
+        ['United Kingdom', 'London', 'Kensington', 'Luxury Hotel', 5, 9.3, 550, 295, 51.499, -0.191, 'Kensington Gardens Royal Hotel', 'Refined luxury hotel near Kensington gardens with afternoon lounge and suites.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['United States', 'New York', 'Midtown Manhattan', 'Business Hotel', 4, 8.8, 820, 258, 40.754, -73.984, 'Midtown Central Tower NYC', 'Central Manhattan stay with work lounges, fitness center, and 24-hour desk.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Gym','Laundry','24/7 Reception'], true, true, true, true],
+        ['United States', 'New York', 'Brooklyn Heights', 'Boutique Hotel', 4, 9.1, 365, 228, 40.696, -73.993, 'Brooklyn Heights House', 'Tree-lined Brooklyn boutique stay with harbor views and peaceful rooms.', ['Free Wi-Fi','Breakfast','Air Conditioning','Gym','24/7 Reception','Pet Friendly'], true, true, true, true],
+        ['Japan', 'Tokyo', 'Shinjuku', 'Hotel', 4, 9.2, 910, 174, 35.693, 139.703, 'Shinjuku Zenith Hotel Tokyo', 'Compact, spotlessly maintained rooms right by major Tokyo transit connections.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Laundry','24/7 Reception'], true, true, true, true],
+        ['Japan', 'Tokyo', 'Ginza', 'Luxury Hotel', 5, 9.5, 570, 310, 35.671, 139.765, 'Ginza Imperial Suites Tokyo', 'Sophisticated luxury suites in Ginza with tranquil design and fine dining.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Thailand', 'Bangkok', 'Sukhumvit', 'Hotel', 4, 9.0, 690, 86, 13.738, 100.560, 'Sukhumvit Oasis Hotel Bangkok', 'Vibrant Bangkok stay with rooftop pool, spa treatments, and easy skytrain access.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','24/7 Reception'], true, true, true, true],
+        ['Thailand', 'Bangkok', 'Chao Phraya', 'Resort', 5, 9.3, 480, 158, 13.723, 100.513, 'Riverfront Sanctuary Resort', 'Lush riverside resort offering calm gardens, pool deck, and river views.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Maldives', 'Male', 'North Male Atoll', 'Resort', 5, 9.6, 445, 395, 4.175, 73.509, 'Coral Lagoon Overwater Resort', 'Idyllic island resort featuring turquoise lagoon views, villas, and water sports.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Maldives', 'Male', 'South Atoll', 'Villa', 5, 9.7, 290, 480, 4.140, 73.490, 'Emerald Reef Private Villas', 'Secluded luxury villas with private plunge pools and sunset ocean decks.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Air Conditioning','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['Malaysia', 'Kuala Lumpur', 'KLCC', 'Business Hotel', 5, 9.1, 620, 118, 3.157, 101.712, 'KLCC Skyview Business Hotel', 'Modern hotel near twin towers with sky pool, business center, and family rooms.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','24/7 Reception'], true, true, true, true],
+        ['Malaysia', 'Kuala Lumpur', 'Bukit Bintang', 'Apartment', 4, 8.8, 310, 89, 3.146, 101.710, 'Bukit Bintang Suites KL', 'Multi-room city apartments steps from shopping and dining districts.', ['Free Wi-Fi','Swimming Pool','Parking','Air Conditioning','Gym','Laundry','24/7 Reception'], true, true, false, true],
+        ['Georgia', 'Tbilisi', 'Old Tbilisi', 'Boutique Hotel', 4, 9.2, 395, 78, 41.690, 44.808, 'Sololaki Terrace Hotel Tbilisi', 'Characterful Tbilisi hotel with carved balconies and views over old rooftops.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Georgia', 'Tbilisi', 'Vake', 'Family Hotel', 4, 8.9, 215, 84, 41.709, 44.776, 'Vake Park Family Stay', 'Family-friendly hotel near Vake park with spacious rooms and relaxed atmosphere.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','Laundry','24/7 Reception','Pet Friendly'], true, true, true, true],
+        ['Azerbaijan', 'Baku', 'Icherisheher', 'Boutique Hotel', 4, 9.1, 330, 98, 40.366, 49.835, 'Old Baku Stone Boutique Hotel', 'Boutique stay inside Baku walled quarter blending stone architecture with comfort.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Airport Transfer','24/7 Reception'], true, true, true, true],
+        ['Azerbaijan', 'Baku', 'Caspian Coast', 'Resort', 5, 9.2, 410, 152, 40.378, 49.853, 'Caspian Breeze Resort Baku', 'Seafront resort along Baku bay with pools, wellness spa, and coastal walks.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','24/7 Reception'], true, false, true, true],
+        ['Uzbekistan', 'Tashkent', 'Chilonzor', 'Family Hotel', 3, 8.6, 142, 62, 41.281, 69.205, 'Chilonzor Comfort Family Inn', 'Practical family hotel with easy metro access and spacious triple/quad rooms.', ['Free Wi-Fi','Breakfast','Parking','Air Conditioning','24/7 Reception'], true, true, true, true],
+        ['Uzbekistan', 'Samarkand', 'University Blvd', 'Business Hotel', 4, 8.8, 164, 88, 39.658, 66.960, 'Samarkand Forum Business Hotel', 'Clean modern hotel suited for conferences, workshops, and city visitors.', ['Free Wi-Fi','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Airport Transfer','24/7 Reception'], false, true, true, true],
+        ['Turkey', 'Istanbul', 'Karakoy', 'Boutique Hotel', 4, 9.0, 405, 144, 41.023, 28.974, 'Karakoy Port Loft Hotel', 'Contemporary waterfront district hotel near tram lines and cafes.', ['Free Wi-Fi','Breakfast','Air Conditioning','Laundry','24/7 Reception'], true, true, true, true],
+        ['Turkey', 'Antalya', 'Belek', 'Resort', 5, 9.3, 530, 205, 36.862, 31.055, 'Belek Pine & Golf Resort', 'Expansive resort surrounded by pines with pools, spa, and family suites.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','Spa','Airport Transfer','24/7 Reception'], true, false, true, true],
+        ['United Arab Emirates', 'Dubai', 'Business Bay', 'Business Hotel', 4, 9.0, 490, 168, 25.185, 55.265, 'Business Bay Executive Hotel', 'Central Dubai hotel near canal walkways with work hubs and pool deck.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Parking','Air Conditioning','Gym','24/7 Reception'], true, true, true, true],
+        ['France', 'Paris', 'Montmartre', 'Guest House', 3, 8.7, 228, 138, 48.886, 2.343, 'Montmartre Hill Guest House', 'Intimate hillside stay near artistic squares and charming bakeries.', ['Free Wi-Fi','Breakfast','Air Conditioning','Pet Friendly'], true, true, true, true],
+        ['Italy', 'Rome', 'Termini Central', 'Hotel', 3, 8.5, 470, 118, 41.901, 12.501, 'Roma Centrale Transit Hotel', 'Convenient hotel near rail connections for effortless regional day trips.', ['Free Wi-Fi','Breakfast','Air Conditioning','Laundry','24/7 Reception'], true, true, true, true],
+        ['Spain', 'Barcelona', 'Gothic Quarter', 'Hostel', 3, 8.6, 340, 49, 41.383, 2.176, 'Gothic Courtyard Hostel', 'Bright hostel and private rooms in central Barcelona with shared kitchen.', ['Free Wi-Fi','Air Conditioning','Laundry','24/7 Reception'], true, true, false, true],
+        ['United Kingdom', 'London', 'Shoreditch', 'Apartment', 4, 8.9, 295, 204, 51.524, -0.077, 'Shoreditch Studio & Loft Flats', 'Design-forward London apartments in a lively creative neighborhood.', ['Free Wi-Fi','Air Conditioning','Laundry','24/7 Reception'], true, true, false, true],
+        ['United States', 'New York', 'SoHo', 'Luxury Hotel', 5, 9.4, 490, 325, 40.723, -74.002, 'SoHo Cast-Iron Grand Hotel', 'Upscale Manhattan hotel with spacious suites, lounge, and attentive service.', ['Free Wi-Fi','Breakfast','Restaurant','Air Conditioning','Gym','Spa','24/7 Reception','Pet Friendly'], true, false, true, true],
+        ['Japan', 'Tokyo', 'Asakusa', 'Guest House', 4, 9.0, 385, 92, 35.714, 139.796, 'Asakusa Lantern Stay Tokyo', 'Peaceful stay near historic temple grounds with tatami and modern options.', ['Free Wi-Fi','Breakfast','Air Conditioning','Laundry','24/7 Reception'], true, true, true, true],
+        ['Thailand', 'Bangkok', 'Siam', 'Family Hotel', 4, 8.9, 420, 99, 13.746, 100.534, 'Siam Central Family Hotel', 'Family-oriented hotel in central Bangkok with spacious rooms and pool.', ['Free Wi-Fi','Swimming Pool','Breakfast','Restaurant','Air Conditioning','Gym','24/7 Reception'], true, true, true, true]
+      ];
+
+      return seeds.map((s, idx) => {
+        const [country, city, district, propertyType, stars, guestScore, reviewCount, basePriceUsd, lat, lng, name, description, amenities, freeCancel, payAtHotel, breakfastIncl, instantBook] = s;
+        return {
+          id: 'HTL-' + String(1001 + idx),
+          name,
+          description,
+          country,
+          city,
+          district,
+          address: `${district}, ${city}, ${country}`,
+          lat,
+          lng,
+          photoKey: PHOTO_SCENE_KEYS[idx % PHOTO_SCENE_KEYS.length],
+          propertyType,
+          stars,
+          guestScore,
+          reviewCount,
+          basePriceUsd,
+          amenities,
+          checkInTime: '14:00',
+          checkOutTime: '12:00',
+          cancellationPolicy: freeCancel ? 'Free cancellation up to 24 hours before check-in (demo rule).' : 'Standard rate policy (demo rule).',
+          freeCancel,
+          payAtHotel,
+          breakfastIncl,
+          instantBook,
+          phone: '+1-800-555-0199',
+          email: 'reservations@stayora.example',
+          attractions: `${district} & ${city} landmarks`,
+          ownerName: 'Partner Host'
+        };
+      });
+    }
+
+    function buildInitialRooms(hotels) {
+      const specs = [
+        ['Single Room', 1, '1 Single Bed', 18, 1.0],
+        ['Double Room', 2, '1 Queen Bed', 26, 1.25],
+        ['Twin Room', 2, '2 Single Beds', 27, 1.25],
+        ['Triple Room', 3, '1 Queen + 1 Single Bed', 34, 1.5],
+        ['Quadruple Room', 4, '2 Queen Beds', 42, 1.75],
+        ['Standard Room', 2, '1 Double Bed', 24, 1.1],
+        ['Deluxe Room', 2, '1 King Bed', 36, 1.45],
+        ['Business Room', 2, '1 King Bed + Work Desk', 38, 1.55],
+        ['VIP Room', 2, '1 King Bed + Lounge Access', 48, 1.9],
+        ['Family Room', 5, '2 Queen Beds + Sofa Bed', 54, 1.85],
+        ['Junior Suite', 3, '1 King Bed + Seating Area', 52, 2.05],
+        ['Executive Suite', 3, '1 King Bed + Study Area', 68, 2.35],
+        ['Presidential Suite', 5, '2 King Beds + Panoramic Salon', 115, 3.2],
+        ['Apartment', 4, '2 Bedrooms + Kitchenette', 64, 1.7],
+        ['Luxury Villa', 6, '3 Bedrooms + Private Terrace', 140, 2.8]
+      ];
+
+      const rooms = [];
+      for (let i = 0; i < 45; i++) {
+        const h = hotels[i % hotels.length];
+        const sp = specs[i % specs.length];
+        const pricePerNightUsd = Math.round(h.basePriceUsd * sp[4]);
+        rooms.push({
+          id: 'RM-' + String(2001 + i),
+          hotelId: h.id,
+          hotelName: h.name,
+          city: h.city,
+          country: h.country,
+          name: `${h.name.split(' ')[0]} ${sp[0]} #${101 + i}`,
+          roomType: sp[0],
+          capacity: sp[1],
+          bedConfig: sp[2],
+          sizeSqm: sp[3],
+          bathroom: sp[3] >= 50 ? 'Marble En-Suite + Rain Shower + Tub' : 'Private En-Suite Shower',
+          amenities: h.amenities.slice(0, 4),
+          pricePerNightUsd,
+          totalUnits: 4,
+          available: true,
+          cancellationPolicy: h.cancellationPolicy,
+          breakfastInfo: h.breakfastIncl ? 'Breakfast included' : 'Room-only rate'
+        });
+      }
+      return rooms;
+    }
+
+    function buildInitialReviews(hotels) {
+      return [
+        { id: 'REV-1', hotelId: hotels[0].id, hotelName: hotels[0].name, author: 'Aziza K.', overall: 9.4, cleanliness: 10, comfort: 9, location: 9, facilities: 9, staff: 10, value: 9, comment: 'Spotless rooms, helpful staff, and smooth check-in experience.', date: '2026-11-18' },
+        { id: 'REV-2', hotelId: hotels[3].id, hotelName: hotels[3].name, author: 'Liam M.', overall: 9.6, cleanliness: 10, comfort: 9, location: 10, facilities: 9, staff: 10, value: 10, comment: 'Peaceful courtyard and convenient location near historic Samarkand sites.', date: '2026-11-22' },
+        { id: 'REV-3', hotelId: hotels[7].id, hotelName: hotels[7].name, author: 'Elif D.', overall: 9.0, cleanliness: 9, comfort: 9, location: 10, facilities: 8, staff: 9, value: 9, comment: 'Great location in Istanbul with easy transit access and friendly reception.', date: '2026-11-29' },
+        { id: 'REV-4', hotelId: hotels[11].id, hotelName: hotels[11].name, author: 'Omar A.', overall: 9.2, cleanliness: 9, comfort: 10, location: 9, facilities: 9, staff: 9, value: 9, comment: 'Spacious suite and crisp amenities for a relaxing city break.', date: '2026-12-02' }
+      ];
+    }
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function buildDefaultState() {
+      const hotels = buildInitialHotels();
+      const rooms = buildInitialRooms(hotels);
+      return {
+        lang: 'uz',
+        currency: 'USD',
+        theme: 'light',
+        activeView: 'stays',
+        search: {
+          q: '',
+          checkIn: todayISO(2),
+          checkOut: todayISO(5),
+          adults: 2,
+          children: 0,
+          rooms: 1,
+          roomType: 'all'
+        },
+        filters: {
+          country: 'all',
+          city: 'all',
+          maxPriceUsd: 500,
+          propertyType: 'all',
+          minStars: 0,
+          minScore: 0,
+          roomType: 'all',
+          amenities: [],
+          freeCancel: false,
+          payAtHotel: false,
+          breakfastIncl: false,
+          instantBook: false,
+          sort: 'recommended'
+        },
+        mapMode: false,
+        favorites: [hotels[0].id, hotels[3].id],
+        compareList: [hotels[0].id, hotels[1].id],
+        bookings: [
+          {
+            ref: 'STY-88412',
+            hotelId: hotels[0].id,
+            hotelName: hotels[0].name,
+            city: hotels[0].city,
+            roomId: rooms[0].id,
+            roomName: rooms[0].name,
+            checkIn: todayISO(7),
+            checkOut: todayISO(10),
+            nights: 3,
+            roomsCount: 1,
+            guests: 2,
+            guestName: 'Demo Guest',
+            guestEmail: 'guest@stayora.example',
+            paymentMethod: 'Demo Card (Simulated)',
+            discountCode: '',
+            totalUsd: rooms[0].pricePerNightUsd * 3,
+            status: 'Confirmed (Demo)',
+            createdAt: todayISO(0)
+          }
+        ],
+        reviews: buildInitialReviews(hotels),
+        notifications: [
+          { id: 'N-1', title: 'STAYORA Demo', body: '52 demo properties across 16 countries and 8-step simulated booking ready.', read: false },
+          { id: 'N-2', title: 'Promo Codes', body: 'Try STAY10, WEEKEND15, or SILK20 during simulated checkout.', read: false }
+        ],
+        user: {
+          loggedIn: false,
+          name: 'Demo Traveler',
+          email: 'traveler@stayora.example',
+          phone: '+998-90-123-4567'
+        },
+        ownerDraft: {
+          name: '',
+          propertyType: 'Hotel',
+          country: 'Uzbekistan',
+          city: 'Tashkent',
+          district: 'Yunusabad',
+          description: '',
+          stars: 4,
+          basePriceUsd: 110,
+          amenities: ['Free Wi-Fi', 'Breakfast', 'Air Conditioning'],
+          roomType: 'Deluxe Room',
+          cancellationPolicy: 'Free cancellation up to 24 hours before check-in (demo rule).'
+        },
+        hotels,
+        rooms
+      };
+    }
+
+    let state = null;
+    let leafletMap = null;
+    let lightboxImages = [];
+    let lightboxIdx = 0;
+
+    function loadState() {
+      const fresh = buildDefaultState();
+      try {
+        const raw = localStorage.getItem(STAY_STORAGE_KEY);
+        if (!raw) return fresh;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.hotels) || parsed.hotels.length < 10) return fresh;
+        return {
+          ...fresh,
+          ...parsed,
+          search: { ...fresh.search, ...(parsed.search || {}) },
+          filters: { ...fresh.filters, ...(parsed.filters || {}) },
+          user: { ...fresh.user, ...(parsed.user || {}) },
+          ownerDraft: { ...fresh.ownerDraft, ...(parsed.ownerDraft || {}) }
+        };
+      } catch (err) {
+        return fresh;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STAY_STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('localStorage error');
+      }
+    }
+
+    function formatPrice(usdAmount) {
+      const cur = CURRENCY_RATES[state.currency] || CURRENCY_RATES.USD;
+      const converted = Math.round((Number(usdAmount) || 0) * cur.rate);
+      return `${cur.symbol}${converted.toLocaleString()}`;
+    }
+
+    function syncLanguageControls() {
+      const lang = state.lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (LANG_META[lang] || { dir: 'ltr' }).dir;
+      const sel = document.getElementById('langSelector');
+      if (sel) sel.value = lang;
+      const map = { uz: 'pillUz', 'uz-Cyrl': 'pillUzCyrl', en: 'pillEn', ru: 'pillRu' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('active', k === lang);
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      syncLanguageControls();
+      applyI18N();
+      saveState();
+      renderCurrentView();
+      showToast(LANG_META[lang].label);
+    }
+
+    function setCurrency(curCode) {
+      if (!CURRENCY_RATES[curCode]) return;
+      state.currency = curCode;
+      const sel = document.getElementById('currencySelector');
+      if (sel) sel.value = curCode;
+      saveState();
+      renderCurrentView();
+      showToast(`${curCode} (sample rate)`);
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      state.theme = next;
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
+      saveState();
+    }
+
+    function applyI18N() {
+      const dict = I18N[state.lang] || I18N.uz;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function updateHeaderBadges() {
+      const favEl = document.getElementById('favBadgeCount');
+      const bkEl = document.getElementById('bookBadgeCount');
+      const ntEl = document.getElementById('notifBadgeCount');
+      const auEl = document.getElementById('authHeaderBtn');
+      if (favEl) favEl.textContent = String(state.favorites.length);
+      if (bkEl) bkEl.textContent = String(state.bookings.length);
+      if (ntEl) ntEl.textContent = String(state.notifications.filter((n) => !n.read).length);
+      if (auEl) auEl.textContent = state.user.loggedIn ? state.user.name.split(' ')[0] : (I18N[state.lang]?.btn_account || 'Profil');
+    }
+
+    function openMobileMenu() {
+      document.getElementById('mobileMenuBackdrop')?.classList.add('open');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobileMenuBackdrop')?.classList.remove('open');
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll('.subtab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-sub') === viewName);
+      });
+      document.querySelectorAll('.nav-pill').forEach((p) => {
+        p.classList.toggle('active', p.getAttribute('data-nav') === viewName);
+      });
+      saveState();
+      renderCurrentView();
+    }
+
+    function quickFilterType(propType) {
+      state.filters.propertyType = propType;
+      state.activeView = 'stays';
+      saveState();
+      renderCurrentView();
+      document.getElementById('activeViewContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function applyQuickDest(dest) {
+      const inp = document.getElementById('searchDestInput');
+      if (inp) inp.value = dest;
+      state.search.q = dest;
+      state.activeView = 'stays';
+      saveState();
+      renderCurrentView();
+    }
+
+    function syncSearchFilters() {
+      const inp = document.getElementById('searchDestInput');
+      state.search.q = inp ? inp.value : '';
+      saveState();
+      if (state.activeView === 'stays') {
+        renderHotelsResults();
+      }
+    }
+
+    function validateSearchDates() {
+      const inVal = document.getElementById('checkInInput')?.value;
+      const outVal = document.getElementById('checkOutInput')?.value;
+      const alertEl = document.getElementById('searchDateAlert');
+      if (!alertEl) return true;
+      if (inVal && outVal && outVal <= inVal) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = localizeText('Chiqish sanasi kirish sanasidan keyin bolishi kerak.');
+        return false;
+      }
+      alertEl.style.display = 'none';
+      return true;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      if (!validateSearchDates()) return;
+      state.search = {
+        q: (document.getElementById('searchDestInput')?.value || '').trim(),
+        checkIn: document.getElementById('checkInInput')?.value || todayISO(2),
+        checkOut: document.getElementById('checkOutInput')?.value || todayISO(5),
+        adults: Math.max(1, Number(document.getElementById('adultsInput')?.value) || 1),
+        children: Math.max(0, Number(document.getElementById('childrenInput')?.value) || 0),
+        rooms: Math.max(1, Number(document.getElementById('roomsInput')?.value) || 1),
+        roomType: document.getElementById('searchRoomTypeSelect')?.value || 'all'
+      };
+      state.filters.roomType = state.search.roomType;
+      state.activeView = 'stays';
+      saveState();
+      renderCurrentView();
+      document.getElementById('activeViewContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function getFilteredHotels() {
+      const q = (state.search.q || '').trim().toLowerCase();
+      const f = state.filters;
+      const neededGuests = (Number(state.search.adults) || 1) + (Number(state.search.children) || 0);
+
+      let list = state.hotels.filter((h) => {
+        if (q) {
+          const hay = `${h.name} ${h.city} ${h.country} ${h.district} ${h.propertyType}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (f.country !== 'all' && h.country !== f.country) return false;
+        if (f.city !== 'all' && h.city !== f.city) return false;
+        if (h.basePriceUsd > f.maxPriceUsd) return false;
+        if (f.propertyType !== 'all' && h.propertyType !== f.propertyType) return false;
+        if (f.minStars > 0 && h.stars < f.minStars) return false;
+        if (f.minScore > 0 && h.guestScore < f.minScore) return false;
+        if (f.freeCancel && !h.freeCancel) return false;
+        if (f.payAtHotel && !h.payAtHotel) return false;
+        if (f.breakfastIncl && !h.breakfastIncl) return false;
+        if (f.instantBook && !h.instantBook) return false;
+        if (f.amenities.length > 0 && !f.amenities.every((am) => h.amenities.includes(am))) return false;
+        if (f.roomType !== 'all') {
+          const okRoom = state.rooms.some((r) => r.hotelId === h.id && r.roomType === f.roomType && r.capacity >= neededGuests);
+          if (!okRoom) return false;
+        }
+        return true;
+      });
+
+      if (f.sort === 'price_asc') list.sort((a, b) => a.basePriceUsd - b.basePriceUsd);
+      else if (f.sort === 'price_desc') list.sort((a, b) => b.basePriceUsd - a.basePriceUsd);
+      else if (f.sort === 'rating_desc') list.sort((a, b) => b.guestScore - a.guestScore);
+      else if (f.sort === 'popular_desc') list.sort((a, b) => b.reviewCount - a.reviewCount);
+      else if (f.sort === 'center_asc') list.sort((a, b) => a.stars - b.stars);
+
+      return list;
+    }
+
+    function renderCurrentView() {
+      updateHeaderBadges();
+      const container = document.getElementById('activeViewContainer');
+      if (!container) return;
+      const v = state.activeView;
+      if (v === 'stays') renderStaysView(container);
+      else if (v === 'rooms') renderRoomsCatalogView(container);
+      else if (v === 'business') renderBusinessVipView(container);
+      else if (v === 'destinations') renderDestinationsView(container);
+      else if (v === 'promotions') renderPromotionsView(container);
+      else if (v === 'favorites') renderFavoritesCompareView(container);
+      else if (v === 'bookings') renderBookingsView(container);
+      else if (v === 'reviews') renderReviewsView(container);
+      else if (v === 'owner') renderOwnerDashboardView(container);
+      else if (v === 'admin') renderAdminDashboardView(container);
+      else if (v === 'notifications') renderNotificationsHelpView(container);
+      else renderStaysView(container);
+    }
+
+    function renderStaysView(container) {
+      const countries = [...new Set(state.hotels.map((h) => h.country))].sort();
+      const cities = [...new Set(state.hotels.filter((h) => state.filters.country === 'all' || h.country === state.filters.country).map((h) => h.city))].sort();
+      const propTypes = [...new Set(state.hotels.map((h) => h.propertyType))].sort();
+      const f = state.filters;
+
+      container.innerHTML = `
+        <div class="results-layout">
+          <aside class="card" style="display:grid; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.98rem;">${localizeText('Filtrlar')}</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetAllFilters()">${localizeText('Tozalash')}</button>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltCountry">${localizeText('Davlat')}</label>
+              <select id="fltCountry" class="select-ctrl" onchange="updateFilter('country', this.value)">
+                <option value="all">${localizeText('Barcha davlatlar')} (${countries.length})</option>
+                ${countries.map((c) => `<option value="${c}" ${f.country === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltCity">${localizeText('Shahar')}</label>
+              <select id="fltCity" class="select-ctrl" onchange="updateFilter('city', this.value)">
+                <option value="all">${localizeText('Barcha shaharlar')}</option>
+                ${cities.map((ct) => `<option value="${ct}" ${f.city === ct ? 'selected' : ''}>${ct}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltMaxPrice">${localizeText('Maksimal narx')}: <span id="fltPriceReadout">${formatPrice(f.maxPriceUsd)}</span></label>
+              <input type="range" id="fltMaxPrice" min="40" max="500" step="10" value="${f.maxPriceUsd}" oninput="document.getElementById('fltPriceReadout').textContent=formatPrice(this.value); updateFilter('maxPriceUsd', Number(this.value));" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltPropType">${localizeText('Mulk turi')}</label>
+              <select id="fltPropType" class="select-ctrl" onchange="updateFilter('propertyType', this.value)">
+                <option value="all">${localizeText('Barcha turlar')}</option>
+                ${propTypes.map((pt) => `<option value="${pt}" ${f.propertyType === pt ? 'selected' : ''}>${pt}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltStars">${localizeText('Yulduz')}</label>
+              <select id="fltStars" class="select-ctrl" onchange="updateFilter('minStars', Number(this.value))">
+                <option value="0" ${f.minStars === 0 ? 'selected' : ''}>${localizeText('Barchasi')}</option>
+                <option value="3" ${f.minStars === 3 ? 'selected' : ''}>3+ ★</option>
+                <option value="4" ${f.minStars === 4 ? 'selected' : ''}>4+ ★</option>
+                <option value="5" ${f.minStars === 5 ? 'selected' : ''}>5 ★</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fltScore">${localizeText('Reyting')}</label>
+              <select id="fltScore" class="select-ctrl" onchange="updateFilter('minScore', Number(this.value))">
+                <option value="0" ${f.minScore === 0 ? 'selected' : ''}>${localizeText('Barchasi')}</option>
+                <option value="8.5" ${f.minScore === 8.5 ? 'selected' : ''}>8.5+</option>
+                <option value="9.0" ${f.minScore === 9.0 ? 'selected' : ''}>9.0+</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">${localizeText('Imkoniyatlar')}</span>
+              <label style="font-size:0.82rem; display:flex; gap:6px; align-items:center;"><input type="checkbox" ${f.freeCancel ? 'checked' : ''} onchange="updateFilter('freeCancel', this.checked)" /> Free Cancellation</label>
+              <label style="font-size:0.82rem; display:flex; gap:6px; align-items:center;"><input type="checkbox" ${f.payAtHotel ? 'checked' : ''} onchange="updateFilter('payAtHotel', this.checked)" /> Pay at Property</label>
+              <label style="font-size:0.82rem; display:flex; gap:6px; align-items:center;"><input type="checkbox" ${f.breakfastIncl ? 'checked' : ''} onchange="updateFilter('breakfastIncl', this.checked)" /> Breakfast Included</label>
+              <label style="font-size:0.82rem; display:flex; gap:6px; align-items:center;"><input type="checkbox" ${f.instantBook ? 'checked' : ''} onchange="updateFilter('instantBook', this.checked)" /> Instant Booking</label>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">${localizeText('Qulayliklar')}</span>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:0.78rem;">
+                ${AMENITIES_LIST.slice(0, 8).map((am) => `
+                  <label style="display:flex; gap:5px; align-items:center;">
+                    <input type="checkbox" ${f.amenities.includes(am) ? 'checked' : ''} onchange="toggleAmenityFilter('${am}')" />
+                    <span>${am}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </aside>
+
+          <div>
+            <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;">
+              <div>
+                <strong id="resultsSummaryTitle" style="font-size:1.05rem;">...</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                  <strong>${state.search.checkIn}</strong> → <strong>${state.search.checkOut}</strong> (${calcNights()} ${localizeText('tun')}) • ${Number(state.search.adults) + Number(state.search.children)} ${localizeText('mehmon')}
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <select id="fltSort" class="select-ctrl" style="width:auto;" onchange="updateFilter('sort', this.value)">
+                  <option value="recommended" ${f.sort === 'recommended' ? 'selected' : ''}>${localizeText('Tavsiya etilgan')}</option>
+                  <option value="price_asc" ${f.sort === 'price_asc' ? 'selected' : ''}>${localizeText('Arzon narx')}</option>
+                  <option value="price_desc" ${f.sort === 'price_desc' ? 'selected' : ''}>${localizeText('Qimmat narx')}</option>
+                  <option value="rating_desc" ${f.sort === 'rating_desc' ? 'selected' : ''}>${localizeText('Yuqori reyting')}</option>
+                  <option value="popular_desc" ${f.sort === 'popular_desc' ? 'selected' : ''}>${localizeText('Mashhur')}</option>
+                  <option value="center_asc" ${f.sort === 'center_asc' ? 'selected' : ''}>${localizeText('Markazga yaqin')}</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleMapMode()">
+                  ${state.mapMode ? localizeText("Ro'yxat") : localizeText('Xarita')}
+                </button>
+              </div>
+            </div>
+
+            <div id="hotelsResultsSlot"></div>
+          </div>
+        </div>
+      `;
+      renderHotelsResults();
+    }
+
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      if (key === 'country') state.filters.city = 'all';
+      saveState();
+      if (state.activeView === 'stays') {
+        renderStaysView(document.getElementById('activeViewContainer'));
+      }
+    }
+
+    function toggleAmenityFilter(am) {
+      const idx = state.filters.amenities.indexOf(am);
+      if (idx >= 0) state.filters.amenities.splice(idx, 1);
+      else state.filters.amenities.push(am);
+      saveState();
+      renderHotelsResults();
+    }
+
+    function resetAllFilters() {
+      state.search.q = '';
+      state.filters = {
+        country: 'all',
+        city: 'all',
+        maxPriceUsd: 500,
+        propertyType: 'all',
+        minStars: 0,
+        minScore: 0,
+        roomType: 'all',
+        amenities: [],
+        freeCancel: false,
+        payAtHotel: false,
+        breakfastIncl: false,
+        instantBook: false,
+        sort: 'recommended'
+      };
+      const inp = document.getElementById('searchDestInput');
+      if (inp) inp.value = '';
+      saveState();
+      renderStaysView(document.getElementById('activeViewContainer'));
+    }
+
+    function toggleMapMode() {
+      state.mapMode = !state.mapMode;
+      saveState();
+      renderHotelsResults();
+    }
+
+    function renderHotelsResults() {
+      const list = getFilteredHotels();
+      const summaryEl = document.getElementById('resultsSummaryTitle');
+      if (summaryEl) {
+        summaryEl.textContent = `${list.length} / ${state.hotels.length} ${localizeText('turar joy (demo katalog)')}`;
+      }
+      const slot = document.getElementById('hotelsResultsSlot');
+      if (!slot) return;
+
+      if (state.mapMode) {
+        slot.innerHTML = `
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <strong>${localizeText('Interaktiv xarita (Leaflet + OpenStreetMap)')}</strong>
+              <span class="badge badge-info">${list.length}</span>
+            </div>
+            <div id="stayMapCanvas"></div>
+            <div id="mapFallbackList" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px;"></div>
+          </div>
+        `;
+        mountLeafletMap(list);
+        return;
+      }
+
+      if (!list.length) {
+        slot.innerHTML = `<div class="card" style="text-align:center; padding:28px;">${localizeText("Filtr bo'yicha mos obyekt topilmadi.")}</div>`;
+        return;
+      }
+
+      slot.innerHTML = `
+        <div class="hotel-grid">
+          ${list.map((h) => {
+            const isFav = state.favorites.includes(h.id);
+            const isCmp = state.compareList.includes(h.id);
+            return `
+              <article class="card hoverable" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  ${renderHotelPhotoCard(h, 162)}
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                    <span class="badge badge-teal">★ ${h.guestScore.toFixed(1)} (${h.reviewCount})</span>
+                    <span style="font-size:0.78rem; color:var(--text-muted);">${h.district}</span>
+                  </div>
+                  <h3 style="margin:0 0 6px; font-size:1rem; font-weight:800;">${h.name}</h3>
+                  <p style="margin:0 0 10px; font-size:0.83rem; color:var(--text-secondary);">${h.description}</p>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:12px;">
+                    ${h.freeCancel ? '<span class="badge badge-success">Free Cancellation</span>' : ''}
+                    ${h.breakfastIncl ? '<span class="badge badge-info">Breakfast Incl.</span>' : ''}
+                    ${h.amenities.slice(0, 2).map((a) => `<span class="badge badge-teal">${a}</span>`).join('')}
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">${localizeText('1 tun')}</div>
+                    <div style="font-size:1.08rem; font-weight:900; color:var(--brand-teal);">${formatPrice(h.basePriceUsd)}</div>
+                  </div>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleFavorite('${h.id}')">${isFav ? '♥' : '♡'}</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleCompare('${h.id}')">${isCmp ? '✓' : '+'}</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openHotelDetails('${h.id}')">${localizeText('Xonalar va Bron')}</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function mountLeafletMap(hotels) {
+      const fallback = document.getElementById('mapFallbackList');
+      if (fallback) {
+        fallback.innerHTML = hotels.slice(0, 8).map((h) => `
+          <div style="padding:8px 10px; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.8rem;">
+            <span><strong>${h.name}</strong><br/><span style="color:var(--text-muted);">${h.city} • ${formatPrice(h.basePriceUsd)}</span></span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openHotelDetails('${h.id}')">${localizeText('Ochish')}</button>
+          </div>
+        `).join('');
+      }
+      if (typeof window.L === 'undefined') return;
+      try {
+        if (leafletMap) {
+          leafletMap.remove();
+          leafletMap = null;
+        }
+        const center = hotels.length > 0 ? [hotels[0].lat, hotels[0].lng] : [41.311, 69.240];
+        leafletMap = window.L.map('stayMapCanvas').setView(center, hotels.length === 1 ? 12 : 4);
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(leafletMap);
+        hotels.forEach((h) => {
+          const marker = window.L.marker([h.lat, h.lng]).addTo(leafletMap);
+          marker.bindPopup(`<strong>${h.name}</strong><br/>${h.city} • <strong>${formatPrice(h.basePriceUsd)}</strong>`);
+        });
+      } catch (e) {}
+    }
+
+    function calcNights() {
+      const a = new Date(state.search.checkIn || todayISO(2));
+      const b = new Date(state.search.checkOut || todayISO(5));
+      const diff = Math.round((b - a) / 86400000);
+      return diff > 0 ? diff : 1;
+    }
+
+    function isRoomAvailableForDates(roomId, checkIn, checkOut, requestedRooms = 1) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room || !room.available) return { ok: false, remaining: 0 };
+      const reqStart = new Date(checkIn).getTime();
+      const reqEnd = new Date(checkOut).getTime();
+      if (!(reqEnd > reqStart)) return { ok: false, remaining: 0 };
+
+      let bookedUnits = 0;
+      state.bookings.forEach((bk) => {
+        if (bk.status === 'Cancelled (Demo)') return;
+        if (bk.roomId !== roomId) return;
+        const bStart = new Date(bk.checkIn).getTime();
+        const bEnd = new Date(bk.checkOut).getTime();
+        if (reqStart < bEnd && reqEnd > bStart) {
+          bookedUnits += Number(bk.roomsCount) || 1;
+        }
+      });
+
+      const remaining = Math.max(0, (room.totalUnits || 4) - bookedUnits);
+      return { ok: remaining >= requestedRooms, remaining };
+    }
+
+    function openHotelDetails(hotelId) {
+      const h = state.hotels.find((item) => item.id === hotelId);
+      if (!h) return;
+      const hotelRooms = state.rooms.filter((r) => r.hotelId === h.id);
+      const hotelReviews = state.reviews.filter((rv) => rv.hotelId === h.id);
+      const nights = calcNights();
+      const reqRooms = Math.max(1, Number(state.search.rooms) || 1);
+      const primaryRoom = hotelRooms[0] || { roomType: 'Deluxe Room' };
+
+      lightboxImages = [
+        { caption: `${h.name} — Property View`, kind: 'hotel', key: h.photoKey || 'luxury', variant: 0 },
+        { caption: `${h.name} — Courtyard & Pool`, kind: 'hotel', key: h.photoKey || 'luxury', variant: 1 },
+        { caption: `${h.name} — Featured Room`, kind: 'room', key: primaryRoom.roomType, variant: 0 }
+      ];
+      lightboxIdx = 0;
+
+      const modalBox = document.getElementById('hotelModalContent');
+      modalBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="badge badge-teal">${h.propertyType} • ${'★'.repeat(h.stars)}</span>
+            <h2 style="margin:6px 0 2px; font-size:1.32rem; font-weight:900;">${h.name}</h2>
+            <div style="font-size:0.83rem; color:var(--text-muted);">${h.address} • ★ ${h.guestScore.toFixed(1)}/10 (${h.reviewCount})</div>
+          </div>
+          <button type="button" class="icon-btn" onclick="closeHotelModal()" aria-label="Close">✕</button>
+        </div>
+
+        <div onclick="openLightbox(0)" style="cursor:pointer; margin-bottom:10px;">
+          <div class="media-frame" style="height:210px; margin-bottom:0;">
+            <img src="${getHotelPhotoUrl(h, 0)}" data-photo-kind="hotel" data-photo-key="${h.photoKey || 'luxury'}" data-fb-step="0" alt="${h.name}" onerror="handlePhotoFallback(this)" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
+          ${lightboxImages.map((sl, i) => {
+            const thumbSrc = sl.kind === 'room' ? getRoomPhotoUrl({ roomType: sl.key }, sl.variant) : getHotelPhotoUrl({ photoKey: sl.key }, sl.variant);
+            return `
+              <button type="button" onclick="openLightbox(${i})" style="border-radius:var(--radius-sm); overflow:hidden; border:1px solid var(--border); padding:0; height:64px;">
+                <img src="${thumbSrc}" data-photo-kind="${sl.kind}" data-photo-key="${sl.key}" data-fb-step="0" alt="${sl.caption}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="handlePhotoFallback(this)" />
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="startBookingFlow('${h.id}', '${hotelRooms[0]?.id || ''}')">${localizeText('Xona bron qilish')}</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleFavorite('${h.id}')">${state.favorites.includes(h.id) ? '♥' : '♡'}</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeHotelModal(); state.mapMode=true; switchView('stays');">${localizeText('Xarita')}</button>
+        </div>
+
+        <p style="margin:0 0 12px; font-size:0.9rem; color:var(--text-secondary);">${h.description}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+          ${h.amenities.map((a) => `<span class="badge badge-teal">${a}</span>`).join('')}
+        </div>
+
+        <h3 style="margin:0 0 8px; font-size:1.05rem; font-weight:800;">${localizeText('Xonalar')} (${state.search.checkIn} → ${state.search.checkOut}, ${nights} ${localizeText('tun')})</h3>
+        <div style="display:grid; gap:10px; margin-bottom:16px;">
+          ${hotelRooms.map((r, rIdx) => {
+            const avail = isRoomAvailableForDates(r.id, state.search.checkIn, state.search.checkOut, reqRooms);
+            return `
+              <div style="padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                <div style="display:flex; gap:12px; align-items:center; flex:1 1 280px;">
+                  <img class="room-photo-thumb" src="${getRoomPhotoUrl(r, rIdx)}" data-photo-kind="room" data-photo-key="${r.roomType}" data-fb-step="0" alt="${r.name}" loading="lazy" onerror="handlePhotoFallback(this)" />
+                  <div>
+                    <strong>${r.name}</strong> <span class="badge badge-info">${r.roomType}</span>
+                    <div style="font-size:0.8rem; color:var(--text-secondary);">${r.capacity} guests • ${r.bedConfig} • ${r.sizeSqm} m² • ${r.breakfastInfo}</div>
+                    <div style="font-size:0.78rem; color:${avail.ok ? 'var(--success-text)' : 'var(--danger-text)'}; font-weight:700;">
+                      ${avail.ok ? `${avail.remaining} demo units open` : 'Unavailable for selected dates'}
+                    </div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:900; color:var(--brand-teal);">${formatPrice(r.pricePerNightUsd)}</div>
+                  <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;" ${avail.ok ? '' : 'disabled'} onclick="startBookingFlow('${h.id}', '${r.id}')">${localizeText('Bron')}</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h3 style="margin:0 0 8px; font-size:1rem; font-weight:800;">${localizeText('Sharhlar')} (${hotelReviews.length})</h3>
+        ${hotelReviews.map((rv) => `
+          <div style="padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:8px; font-size:0.84rem;">
+            <strong>${rv.author}</strong> • <span class="badge badge-teal">${rv.overall.toFixed(1)}/10</span>
+            <p style="margin:4px 0 0; color:var(--text-secondary);">${rv.comment}</p>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('hotelModalBg')?.classList.add('open');
+    }
+
+    function closeHotelModal() {
+      document.getElementById('hotelModalBg')?.classList.remove('open');
+    }
+
+    function openLightbox(idx) {
+      if (!lightboxImages.length) return;
+      lightboxIdx = (idx + lightboxImages.length) % lightboxImages.length;
+      const sl = lightboxImages[lightboxIdx];
+      const cap = document.getElementById('lightboxCaption');
+      const slot = document.getElementById('lightboxArtSlot');
+      const src = sl.kind === 'room'
+        ? getRoomPhotoUrl({ roomType: sl.key }, sl.variant)
+        : getHotelPhotoUrl({ photoKey: sl.key }, sl.variant);
+      if (cap) cap.textContent = `${sl.caption} (${lightboxIdx + 1}/${lightboxImages.length})`;
+      if (slot) {
+        slot.innerHTML = `
+          <div style="border-radius:var(--radius-md); overflow:hidden; max-height:68vh; background:#0b192c;">
+            <img src="${src}" data-photo-kind="${sl.kind}" data-photo-key="${sl.key}" data-fb-step="0" alt="${sl.caption}" style="width:100%; max-height:68vh; object-fit:cover; display:block;" onerror="handlePhotoFallback(this)" />
+          </div>
+        `;
+      }
+      document.getElementById('lightboxBg')?.classList.add('open');
+    }
+
+    function stepLightbox(delta) {
+      openLightbox(lightboxIdx + delta);
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxBg')?.classList.remove('open');
+    }
+
+    let bookingDraft = null;
+
+    function startBookingFlow(hotelId, roomId) {
+      closeHotelModal();
+      const h = state.hotels.find((item) => item.id === hotelId) || state.hotels[0];
+      const hotelRooms = state.rooms.filter((r) => r.hotelId === h.id);
+      const r = state.rooms.find((item) => item.id === roomId) || hotelRooms[0] || state.rooms[0];
+      bookingDraft = {
+        step: 1,
+        hotelId: h.id,
+        roomId: r.id,
+        checkIn: state.search.checkIn || todayISO(2),
+        checkOut: state.search.checkOut || todayISO(5),
+        nights: calcNights(),
+        roomsCount: Math.max(1, Number(state.search.rooms) || 1),
+        guests: Math.max(1, (Number(state.search.adults) || 2) + (Number(state.search.children) || 0)),
+        guestName: state.user.name || 'Demo Guest',
+        guestEmail: state.user.email || 'guest@stayora.example',
+        guestPhone: state.user.phone || '+998-90-000-0000',
+        arrivalTime: '15:00',
+        specialRequests: '',
+        paymentMethod: 'Demo Card (Simulated)',
+        promoCode: '',
+        discountPct: 0,
+        lastBooking: null
+      };
+      renderBookingModal();
+      document.getElementById('bookingModalBg')?.classList.add('open');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModalBg')?.classList.remove('open');
+    }
+
+    function computeBookingTotals() {
+      const r = state.rooms.find((item) => item.id === bookingDraft.roomId) || state.rooms[0];
+      const extraGuests = Math.max(0, (Number(bookingDraft.guests) || 1) - (Number(r.capacity) || 1));
+      const extraGuestFeeUsd = extraGuests * 15 * bookingDraft.nights * bookingDraft.roomsCount;
+      const subtotalUsd = r.pricePerNightUsd * bookingDraft.nights * bookingDraft.roomsCount + extraGuestFeeUsd;
+      const discountUsd = Math.round(subtotalUsd * (bookingDraft.discountPct / 100));
+      const taxableUsd = Math.max(0, subtotalUsd - discountUsd);
+      const taxUsd = Math.round(taxableUsd * 0.12);
+      const totalUsd = taxableUsd + taxUsd;
+      return { r, extraGuestFeeUsd, subtotalUsd, discountUsd, taxUsd, totalUsd };
+    }
+
+    function recalcBookingNights() {
+      const a = new Date(bookingDraft.checkIn);
+      const b = new Date(bookingDraft.checkOut);
+      const diff = Math.round((b - a) / 86400000);
+      bookingDraft.nights = diff > 0 ? diff : 1;
+    }
+
+    function renderBookingModal() {
+      const d = bookingDraft;
+      const h = state.hotels.find((item) => item.id === d.hotelId) || state.hotels[0];
+      const { r, extraGuestFeeUsd, subtotalUsd, discountUsd, taxUsd, totalUsd } = computeBookingTotals();
+      const avail = isRoomAvailableForDates(r.id, d.checkIn, d.checkOut, d.roomsCount);
+      const box = document.getElementById('bookingModalContent');
+      if (!box) return;
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="badge badge-teal">${localizeText('Demo Bron')} • ${localizeText('Bosqich')} ${d.step}/6</span>
+            <h2 style="margin:4px 0 0; font-size:1.22rem; font-weight:900;">${h.name}</h2>
+          </div>
+          <button type="button" class="icon-btn" onclick="closeBookingModal()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="demo-warn-box">${localizeText("Simulyatsiya qilingan demo bron: haqiqiy to'lov olinmaydi.")}</div>
+
+        ${d.step === 1 ? `
+          <div class="media-frame" style="height:190px;">
+            <img src="${getRoomPhotoUrl(r, 0)}" data-photo-kind="room" data-photo-key="${r.roomType}" data-fb-step="0" alt="${r.name}" onerror="handlePhotoFallback(this)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">${localizeText('Xona')}</label>
+            <select class="select-ctrl" onchange="bookingDraft.roomId=this.value; renderBookingModal();">
+              ${state.rooms.filter((rm) => rm.hotelId === h.id).map((rm) => `
+                <option value="${rm.id}" ${rm.id === d.roomId ? 'selected' : ''}>${rm.name} (${rm.roomType}) — ${formatPrice(rm.pricePerNightUsd)}</option>
+              `).join('')}
+            </select>
+          </div>
+        ` : ''}
+
+        ${d.step === 2 ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field-group"><label class="field-label">${localizeText('Kirish')}</label><input type="date" class="input-ctrl" value="${d.checkIn}" onchange="bookingDraft.checkIn=this.value; recalcBookingNights(); renderBookingModal();" /></div>
+            <div class="field-group"><label class="field-label">${localizeText('Chiqish')}</label><input type="date" class="input-ctrl" value="${d.checkOut}" onchange="bookingDraft.checkOut=this.value; recalcBookingNights(); renderBookingModal();" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <div class="field-group"><label class="field-label">${localizeText('Mehmonlar')}</label><input type="number" class="input-ctrl" min="1" max="10" value="${d.guests}" onchange="bookingDraft.guests=Math.max(1, Number(this.value)||1); renderBookingModal();" /></div>
+            <div class="field-group"><label class="field-label">${localizeText('Xonalar soni')}</label><input type="number" class="input-ctrl" min="1" max="4" value="${d.roomsCount}" onchange="bookingDraft.roomsCount=Math.max(1, Number(this.value)||1); renderBookingModal();" /></div>
+          </div>
+          <div style="margin-top:8px;"><span class="badge ${avail.ok ? 'badge-success' : 'badge-danger'}">${avail.ok ? `${avail.remaining} demo units open` : 'Overlap / unavailable'}</span></div>
+        ` : ''}
+
+        ${d.step === 3 ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field-group"><label class="field-label">${localizeText('Ism-sharif')} *</label><input type="text" class="input-ctrl" value="${d.guestName}" oninput="bookingDraft.guestName=this.value;" /></div>
+            <div class="field-group"><label class="field-label">Email *</label><input type="email" class="input-ctrl" value="${d.guestEmail}" oninput="bookingDraft.guestEmail=this.value;" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <div class="field-group"><label class="field-label">${localizeText('Telefon')}</label><input type="text" class="input-ctrl" value="${d.guestPhone}" oninput="bookingDraft.guestPhone=this.value;" /></div>
+            <div class="field-group"><label class="field-label">${localizeText('Kelish vaqti')}</label><input type="time" class="input-ctrl" value="${d.arrivalTime}" onchange="bookingDraft.arrivalTime=this.value;" /></div>
+          </div>
+        ` : ''}
+
+        ${d.step === 4 ? `
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="text" id="promoCodeInput" class="input-ctrl" value="${d.promoCode}" placeholder="STAY10, WEEKEND15, SILK20" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyPromoCode()">${localizeText("Qo'llash")}</button>
+          </div>
+          <div class="card" style="background:var(--bg-subtle); font-size:0.86rem; display:grid; gap:4px;">
+            <div>${r.name} • ${d.checkIn} → ${d.checkOut} (${d.nights}n × ${d.roomsCount}rm)</div>
+            <div>Extra guest fee: <strong>${formatPrice(extraGuestFeeUsd)}</strong></div>
+            <div>Subtotal: <strong>${formatPrice(subtotalUsd)}</strong></div>
+            <div>Discount (${d.discountPct}%): <strong>-${formatPrice(discountUsd)}</strong></div>
+            <div>Taxes (12%): <strong>${formatPrice(taxUsd)}</strong></div>
+            <div style="font-size:1rem; font-weight:900; color:var(--brand-teal);">Total: ${formatPrice(totalUsd)}</div>
+          </div>
+        ` : ''}
+
+        ${d.step === 5 ? `
+          <div class="field-group">
+            <label class="field-label">${localizeText("Demo to'lov usuli")}</label>
+            <select class="select-ctrl" onchange="bookingDraft.paymentMethod=this.value;">
+              <option value="Demo Card (Simulated)">Demo Card (Simulated)</option>
+              <option value="Demo PayPal (Simulated)">Demo PayPal (Simulated)</option>
+              <option value="Demo Stripe (Simulated)">Demo Stripe (Simulated)</option>
+              <option value="Pay at Property (Demo)">Pay at Property (Demo)</option>
+            </select>
+          </div>
+        ` : ''}
+
+        ${d.step === 6 && d.lastBooking ? `
+          <div class="card" style="background:var(--success-bg); color:var(--success-text);">
+            <strong>${d.lastBooking.ref}</strong> — ${d.lastBooking.hotelName} (${d.lastBooking.checkIn} → ${d.lastBooking.checkOut}) • <strong>${formatPrice(d.lastBooking.totalUsd)}</strong>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeBookingModal(); switchView('bookings');">${localizeText('Bronlarim')}</button>
+          </div>
+        ` : ''}
+
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; padding-top:10px; border-top:1px solid var(--border);">
+          ${d.step > 1 && d.step < 6 ? `<button type="button" class="btn btn-outline btn-sm" onclick="bookingDraft.step--; renderBookingModal();">←</button>` : '<span></span>'}
+          ${d.step < 5 ? `<button type="button" class="btn btn-primary btn-sm" onclick="advanceBookingStep()">→</button>` : ''}
+          ${d.step === 5 ? `<button type="button" class="btn btn-primary btn-sm" onclick="completeDemoBooking()">${localizeText('Tasdiqlash (Demo)')}</button>` : ''}
+          ${d.step === 6 ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeBookingModal()">✕</button>` : ''}
+        </div>
+      `;
+    }
+
+    function applyPromoCode() {
+      const code = (document.getElementById('promoCodeInput')?.value || '').trim().toUpperCase();
+      const promo = PROMOTIONS_DATA.find((p) => p.code === code);
+      if (!promo) {
+        bookingDraft.promoCode = '';
+        bookingDraft.discountPct = 0;
+        showToast('STAY10 / WEEKEND15 / SILK20');
+      } else {
+        bookingDraft.promoCode = promo.code;
+        bookingDraft.discountPct = promo.discountPct;
+        showToast(`${promo.code} (-${promo.discountPct}%)`);
+      }
+      renderBookingModal();
+    }
+
+    function advanceBookingStep() {
+      if (bookingDraft.step === 2) {
+        if (bookingDraft.checkOut <= bookingDraft.checkIn) {
+          showToast(localizeText('Chiqish sanasi kirish sanasidan keyin bolishi kerak.'));
+          return;
+        }
+        const avail = isRoomAvailableForDates(bookingDraft.roomId, bookingDraft.checkIn, bookingDraft.checkOut, bookingDraft.roomsCount);
+        if (!avail.ok) {
+          showToast('Dates overlap existing demo booking.');
+          return;
+        }
+      }
+      if (bookingDraft.step === 3 && (!bookingDraft.guestName.trim() || !bookingDraft.guestEmail.includes('@'))) {
+        showToast('Name & email required.');
+        return;
+      }
+      bookingDraft.step++;
+      renderBookingModal();
+    }
+
+    function completeDemoBooking() {
+      const avail = isRoomAvailableForDates(bookingDraft.roomId, bookingDraft.checkIn, bookingDraft.checkOut, bookingDraft.roomsCount);
+      if (!avail.ok) {
+        showToast('Room unavailable.');
+        return;
+      }
+      const h = state.hotels.find((item) => item.id === bookingDraft.hotelId) || state.hotels[0];
+      const { r, totalUsd } = computeBookingTotals();
+      const record = {
+        ref: 'STY-' + Math.floor(10000 + Math.random() * 89999),
+        hotelId: h.id,
+        hotelName: h.name,
+        city: h.city,
+        roomId: r.id,
+        roomName: r.name,
+        checkIn: bookingDraft.checkIn,
+        checkOut: bookingDraft.checkOut,
+        nights: bookingDraft.nights,
+        roomsCount: bookingDraft.roomsCount,
+        guests: bookingDraft.guests,
+        guestName: bookingDraft.guestName.trim(),
+        guestEmail: bookingDraft.guestEmail.trim(),
+        paymentMethod: bookingDraft.paymentMethod,
+        discountCode: bookingDraft.promoCode,
+        totalUsd,
+        status: 'Confirmed (Demo)',
+        createdAt: todayISO(0)
+      };
+      state.bookings.unshift(record);
+      state.notifications.unshift({ id: 'N-' + Date.now(), title: record.ref, body: `${record.hotelName} (${record.checkIn})`, read: false });
+      bookingDraft.lastBooking = record;
+      bookingDraft.step = 6;
+      saveState();
+      updateHeaderBadges();
+      renderBookingModal();
+      if (state.activeView === 'bookings') renderCurrentView();
+      showToast(record.ref);
+    }
+
+    function renderRoomsCatalogView(container) {
+      container.innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <h2 style="margin:0 0 4px; font-size:1.3rem; font-weight:900;">${localizeText('Xonalar va Lyuks')} (${state.rooms.length})</h2>
+        </div>
+        <div class="hotel-grid">
+          ${state.rooms.map((r, idx) => {
+            const avail = isRoomAvailableForDates(r.id, state.search.checkIn, state.search.checkOut, 1);
+            return `
+              <article class="card hoverable">
+                <div class="media-frame" style="height:158px;">
+                  <img src="${getRoomPhotoUrl(r, idx)}" data-photo-kind="room" data-photo-key="${r.roomType}" data-fb-step="0" alt="${r.name}" loading="lazy" onerror="handlePhotoFallback(this)" />
+                  <div class="media-overlay-top">
+                    <span class="media-pill">${r.roomType}</span>
+                    <span class="media-pill">${r.sizeSqm} m²</span>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                  <span class="badge badge-teal">${r.capacity} guests</span>
+                  <span class="badge ${avail.ok ? 'badge-success' : 'badge-danger'}">${avail.ok ? `${avail.remaining} open` : 'Booked'}</span>
+                </div>
+                <h3 style="margin:0 0 4px; font-size:0.98rem; font-weight:800;">${r.name}</h3>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">${r.hotelName} • ${r.bedConfig}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px;">
+                  <strong style="color:var(--brand-teal);">${formatPrice(r.pricePerNightUsd)}</strong>
+                  <button type="button" class="btn btn-primary btn-sm" ${avail.ok ? '' : 'disabled'} onclick="startBookingFlow('${r.hotelId}', '${r.id}')">${localizeText('Bron')}</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBusinessVipView(container) {
+      const bizHotels = state.hotels.filter((h) => h.propertyType === 'Business Hotel' || h.stars === 5).slice(0, 9);
+      container.innerHTML = `
+        <div class="notice-box">${localizeText("Biznes va VIP tavsiflari namuna uchun berilgan; aniq xizmatlarni obyekt sahifasida tekshiring.")}</div>
+        <div class="hotel-grid">
+          ${bizHotels.map((h, idx) => {
+            const featuredRoom = state.rooms.find((rm) => rm.hotelId === h.id) || { roomType: idx % 2 === 0 ? 'Business Room' : 'VIP Room' };
+            return `
+              <article class="card hoverable">
+                <div class="media-frame" style="height:158px;">
+                  <img src="${getRoomPhotoUrl(featuredRoom, idx)}" data-photo-kind="room" data-photo-key="${featuredRoom.roomType}" data-fb-step="0" alt="${h.name}" loading="lazy" onerror="handlePhotoFallback(this)" />
+                  <div class="media-overlay-top">
+                    <span class="media-pill">${featuredRoom.roomType}</span>
+                    <span class="media-pill">${h.city}</span>
+                  </div>
+                </div>
+                <h3 style="margin:0 0 6px; font-size:1rem; font-weight:800;">${h.name}</h3>
+                <p style="margin:0 0 10px; font-size:0.83rem; color:var(--text-secondary);">${h.description}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="color:var(--brand-teal);">${formatPrice(h.basePriceUsd)}</strong>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openHotelDetails('${h.id}')">${localizeText('Ochish')}</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderDestinationsView(container) {
+      container.innerHTML = `
+        <div class="hotel-grid">
+          ${DESTINATIONS_DATA.map((d, idx) => {
+            const destHotel = { name: d.city, city: d.city, country: d.country, photoKey: d.photoKey || 'city' };
+            return `
+              <article class="card hoverable">
+                <div class="media-frame" style="height:146px;">
+                  <img src="${getHotelPhotoUrl(destHotel, idx)}" data-photo-kind="hotel" data-photo-key="${destHotel.photoKey}" data-fb-step="0" alt="${d.city}, ${d.country}" loading="lazy" onerror="handlePhotoFallback(this)" />
+                  <div class="media-overlay-top">
+                    <span class="media-pill">${d.country}</span>
+                    <span class="media-pill">${d.city}</span>
+                  </div>
+                </div>
+                <p style="margin:0 0 8px; font-size:0.84rem; color:var(--text-secondary);">${d.desc}</p>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">${d.attractions}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="badge badge-teal">~${formatPrice(d.avgUsd)}</span>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="applyQuickDest('${d.city}')">${localizeText("Ko'rish")}</button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPromotionsView(container) {
+      container.innerHTML = `
+        <div class="hotel-grid">
+          ${PROMOTIONS_DATA.map((p) => `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <span class="badge badge-gold">-${p.discountPct}%</span>
+                <span class="badge badge-teal">${p.code}</span>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:1rem; font-weight:800;">${p.title}</h3>
+              <p style="margin:0; font-size:0.84rem; color:var(--text-secondary);">${p.terms}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function toggleFavorite(hotelId) {
+      const idx = state.favorites.indexOf(hotelId);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(hotelId);
+      saveState();
+      updateHeaderBadges();
+      if (state.activeView === 'favorites') renderCurrentView();
+      else if (state.activeView === 'stays') renderHotelsResults();
+    }
+
+    function toggleCompare(hotelId) {
+      const idx = state.compareList.indexOf(hotelId);
+      if (idx >= 0) state.compareList.splice(idx, 1);
+      else {
+        if (state.compareList.length >= 3) state.compareList.shift();
+        state.compareList.push(hotelId);
+      }
+      saveState();
+      if (state.activeView === 'favorites') renderCurrentView();
+    }
+
+    function renderFavoritesCompareView(container) {
+      const favHotels = state.hotels.filter((h) => state.favorites.includes(h.id));
+      const cmpHotels = state.hotels.filter((h) => state.compareList.includes(h.id));
+      container.innerHTML = `
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin:0 0 10px; font-size:1.2rem; font-weight:900;">${localizeText('Sevimli')} (${favHotels.length})</h2>
+          <div class="hotel-grid">
+            ${favHotels.map((h) => `
+              <div class="card">
+                ${renderHotelPhotoCard(h, 136)}
+                <h3 style="margin:0 0 6px; font-size:0.98rem; font-weight:800;">${h.name}</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="color:var(--brand-teal);">${formatPrice(h.basePriceUsd)}</strong>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openHotelDetails('${h.id}')">${localizeText('Bron')}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 10px; font-size:1.15rem; font-weight:900;">${localizeText('Solishtirish')} (${cmpHotels.length}/3)</h2>
+          <div class="table-wrap">
+            <table class="data-tbl">
+              <thead><tr><th>${localizeText('Parametr')}</th>${cmpHotels.map((h) => `<th>${h.name}</th>`).join('')}</tr></thead>
+              <tbody>
+                <tr><td>${localizeText('Shahar')}</td>${cmpHotels.map((h) => `<td>${h.city}</td>`).join('')}</tr>
+                <tr><td>${localizeText('Reyting')}</td>${cmpHotels.map((h) => `<td>${h.guestScore.toFixed(1)}/10</td>`).join('')}</tr>
+                <tr><td>${localizeText('Narx')}</td>${cmpHotels.map((h) => `<td><strong>${formatPrice(h.basePriceUsd)}</strong></td>`).join('')}</tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBookingsView(container) {
+      container.innerHTML = `
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:1.2rem; font-weight:900;">${localizeText('Bronlarim')} (${state.bookings.length})</h2>
+          <div class="table-wrap">
+            <table class="data-tbl">
+              <thead><tr><th>Ref</th><th>${localizeText('Obyekt')}</th><th>${localizeText('Sana')}</th><th>${localizeText('Jami')}</th><th>${localizeText('Holat')}</th><th></th></tr></thead>
+              <tbody>
+                ${state.bookings.map((b) => `
+                  <tr>
+                    <td><strong>${b.ref}</strong></td>
+                    <td>${b.hotelName} (${b.roomName})</td>
+                    <td>${b.checkIn} → ${b.checkOut}</td>
+                    <td><strong>${formatPrice(b.totalUsd)}</strong></td>
+                    <td><span class="badge ${b.status.includes('Cancelled') ? 'badge-danger' : 'badge-success'}">${b.status}</span></td>
+                    <td>${!b.status.includes('Cancelled') ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelDemoBooking('${b.ref}')">${localizeText('Bekor qilish')}</button>` : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function cancelDemoBooking(ref) {
+      const bk = state.bookings.find((item) => item.ref === ref);
+      if (!bk) return;
+      bk.status = 'Cancelled (Demo)';
+      saveState();
+      renderCurrentView();
+      showToast(ref);
+    }
+
+    function renderReviewsView(container) {
+      container.innerHTML = `
+        <div class="results-layout">
+          <form class="card" onsubmit="handleAddReview(event)" style="display:grid; gap:10px;">
+            <h3 style="margin:0; font-size:1.05rem; font-weight:800;">${localizeText('Sharh qoldirish')}</h3>
+            <select id="revHotelSelect" class="select-ctrl">
+              ${state.hotels.slice(0, 20).map((h) => `<option value="${h.id}">${h.name}</option>`).join('')}
+            </select>
+            <input type="text" id="revAuthorInput" class="input-ctrl" required placeholder="${localizeText('Ismingiz')}" />
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <input type="number" id="revClean" class="input-ctrl" min="1" max="10" value="9" aria-label="Cleanliness" />
+              <input type="number" id="revComfort" class="input-ctrl" min="1" max="10" value="9" aria-label="Comfort" />
+              <input type="number" id="revLoc" class="input-ctrl" min="1" max="10" value="9" aria-label="Location" />
+              <input type="number" id="revFac" class="input-ctrl" min="1" max="10" value="9" aria-label="Facilities" />
+              <input type="number" id="revStaff" class="input-ctrl" min="1" max="10" value="9" aria-label="Staff" />
+              <input type="number" id="revVal" class="input-ctrl" min="1" max="10" value="9" aria-label="Value" />
+            </div>
+            <textarea id="revComment" rows="2" class="textarea-ctrl" required placeholder="${localizeText('Fikringiz...')}"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">${localizeText('Yuborish')}</button>
+          </form>
+          <div class="card" style="display:grid; gap:10px;">
+            ${state.reviews.map((rv) => `
+              <div style="padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-subtle);">
+                <strong>${rv.hotelName}</strong> • <span class="badge badge-teal">${rv.overall.toFixed(1)}/10</span>
+                <p style="margin:4px 0 0; font-size:0.84rem;">${rv.comment}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddReview(e) {
+      e.preventDefault();
+      const hId = document.getElementById('revHotelSelect')?.value;
+      const h = state.hotels.find((item) => item.id === hId) || state.hotels[0];
+      const scores = ['revClean', 'revComfort', 'revLoc', 'revFac', 'revStaff', 'revVal'].map((id) => Math.min(10, Math.max(1, Number(document.getElementById(id)?.value) || 8)));
+      const overall = Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1));
+      state.reviews.unshift({
+        id: 'REV-' + Date.now(),
+        hotelId: h.id,
+        hotelName: h.name,
+        author: (document.getElementById('revAuthorInput')?.value || 'Guest').trim(),
+        overall,
+        cleanliness: scores[0],
+        comfort: scores[1],
+        location: scores[2],
+        facilities: scores[3],
+        staff: scores[4],
+        value: scores[5],
+        comment: (document.getElementById('revComment')?.value || '').trim(),
+        date: todayISO(0)
+      });
+      saveState();
+      renderCurrentView();
+      showToast('OK');
+    }
+
+    function renderOwnerDashboardView(container) {
+      const d = state.ownerDraft;
+      const totalVal = state.bookings.reduce((s, b) => s + b.totalUsd, 0);
+      container.innerHTML = `
+        <div class="kpi-row">
+          <div class="card"><div class="field-label">${localizeText('Obyektlar')}</div><div class="kpi-val">${state.hotels.length}</div></div>
+          <div class="card"><div class="field-label">${localizeText('Xonalar')}</div><div class="kpi-val">${state.rooms.length}</div></div>
+          <div class="card"><div class="field-label">${localizeText('Bronlar')}</div><div class="kpi-val">${state.bookings.length}</div></div>
+          <div class="card"><div class="field-label">${localizeText('Demo hajm')}</div><div class="kpi-val">${formatPrice(totalVal)}</div></div>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 10px; font-size:1.15rem; font-weight:900;">${localizeText("Mulk qo'shish (Demo)")}</h2>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            <input type="text" class="input-ctrl" value="${d.name}" oninput="state.ownerDraft.name=this.value;" placeholder="${localizeText('Nomi')} *" />
+            <input type="text" class="input-ctrl" value="${d.city}" oninput="state.ownerDraft.city=this.value;" placeholder="${localizeText('Shahar')}" />
+            <input type="number" class="input-ctrl" value="${d.basePriceUsd}" oninput="state.ownerDraft.basePriceUsd=Number(this.value)||100;" />
+          </div>
+          <textarea rows="2" class="textarea-ctrl" style="margin-top:10px;" oninput="state.ownerDraft.description=this.value;" placeholder="${localizeText('Tavsif')} *">${d.description}</textarea>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="publishOwnerProperty()">${localizeText('Saqlash')}</button>
+        </div>
+      `;
+    }
+
+    function publishOwnerProperty() {
+      const d = state.ownerDraft;
+      if (!d.name.trim() || !d.description.trim()) {
+        showToast('Name & description required.');
+        return;
+      }
+      const newId = 'HTL-' + (1001 + state.hotels.length);
+      const newHotel = {
+        id: newId,
+        name: d.name.trim(),
+        description: d.description.trim(),
+        country: d.country || 'Uzbekistan',
+        city: d.city || 'Tashkent',
+        district: d.district || 'Center',
+        address: `${d.city || 'Tashkent'}, ${d.country || 'Uzbekistan'}`,
+        lat: 41.311,
+        lng: 69.240,
+        photoKey: PHOTO_SCENE_KEYS[state.hotels.length % PHOTO_SCENE_KEYS.length],
+        propertyType: d.propertyType,
+        stars: d.stars || 4,
+        guestScore: 9.0,
+        reviewCount: 1,
+        basePriceUsd: Math.max(20, Number(d.basePriceUsd) || 100),
+        amenities: d.amenities,
+        checkInTime: '14:00',
+        checkOutTime: '12:00',
+        cancellationPolicy: d.cancellationPolicy,
+        freeCancel: true,
+        payAtHotel: true,
+        breakfastIncl: true,
+        instantBook: true
+      };
+      state.hotels.unshift(newHotel);
+      state.rooms.unshift({
+        id: 'RM-' + (2001 + state.rooms.length),
+        hotelId: newId,
+        hotelName: newHotel.name,
+        city: newHotel.city,
+        country: newHotel.country,
+        name: `${newHotel.name} ${d.roomType}`,
+        roomType: d.roomType,
+        capacity: 2,
+        bedConfig: '1 Queen Bed',
+        sizeSqm: 32,
+        bathroom: 'Private En-Suite',
+        amenities: d.amenities,
+        pricePerNightUsd: newHotel.basePriceUsd,
+        totalUnits: 4,
+        available: true,
+        cancellationPolicy: newHotel.cancellationPolicy,
+        breakfastInfo: 'Breakfast included'
+      });
+      d.name = '';
+      d.description = '';
+      saveState();
+      renderCurrentView();
+      showToast(newHotel.name);
+    }
+
+    function renderAdminDashboardView(container) {
+      container.innerHTML = `
+        <div class="card">
+          <h2 style="margin:0 0 8px; font-size:1.15rem; font-weight:900;">${localizeText('Admin panel (Demo)')}</h2>
+          <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-secondary);">Properties: ${state.hotels.length} • Rooms: ${state.rooms.length} • Bookings: ${state.bookings.length}</p>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoPlatformData()">${localizeText('Demo ma’lumotlarni tiklash')}</button>
+        </div>
+      `;
+    }
+
+    function resetDemoPlatformData() {
+      localStorage.removeItem(STAY_STORAGE_KEY);
+      state = buildDefaultState();
+      syncLanguageControls();
+      applyI18N();
+      saveState();
+      renderCurrentView();
+      showToast('Reset');
+    }
+
+    function renderNotificationsHelpView(container) {
+      container.innerHTML = `
+        <div class="results-layout">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h2 style="margin:0; font-size:1.1rem; font-weight:900;">${localizeText('Bildirishnomalar')}</h2>
+              <button type="button" class="btn btn-outline btn-sm" onclick="markAllNotifsRead()">${localizeText("O'qildi")}</button>
+            </div>
+            ${state.notifications.map((n) => `
+              <div style="padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:8px; background:${n.read ? 'var(--bg-subtle)' : 'var(--brand-soft)'};">
+                <strong>${n.title}</strong><div style="font-size:0.82rem;">${n.body}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <h2 style="margin:0 0 8px; font-size:1.1rem; font-weight:900;">${localizeText('Demo yordam')}</h2>
+            <div id="helpChatLog" style="max-height:160px; overflow-y:auto; padding:10px; border-radius:var(--radius-sm); background:var(--bg-subtle); margin-bottom:8px; font-size:0.84rem;">
+              <div><strong>STAYORA:</strong> Demo assistant.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="helpChatInput" class="input-ctrl" onkeydown="if(event.key==='Enter') sendDemoHelpMsg();" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="sendDemoHelpMsg()">→</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function markAllNotifsRead() {
+      state.notifications.forEach((n) => { n.read = true; });
+      saveState();
+      updateHeaderBadges();
+      renderCurrentView();
+    }
+
+    function sendDemoHelpMsg() {
+      const inp = document.getElementById('helpChatInput');
+      const log = document.getElementById('helpChatLog');
+      const q = (inp?.value || '').trim();
+      if (!q || !log) return;
+      log.innerHTML += `<div style="margin-top:6px;"><strong>You:</strong> ${q}</div><div style="color:var(--brand-teal);">Simulated demo help response.</div>`;
+      inp.value = '';
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function openAuthModal() {
+      const box = document.getElementById('authModalContent');
+      if (!box) return;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0; font-size:1.15rem; font-weight:900;">${localizeText('Demo Profil')}</h2>
+          <button type="button" class="icon-btn" onclick="closeAuthModal()">✕</button>
+        </div>
+        <form onsubmit="saveDemoProfile(event)" style="display:grid; gap:10px;">
+          <input type="text" id="authNameInp" class="input-ctrl" value="${state.user.name}" required />
+          <input type="email" id="authEmailInp" class="input-ctrl" value="${state.user.email}" required />
+          <input type="text" id="authPhoneInp" class="input-ctrl" value="${state.user.phone}" />
+          <button type="submit" class="btn btn-primary btn-sm">${localizeText('Saqlash')}</button>
+        </form>
+      `;
+      document.getElementById('authModalBg')?.classList.add('open');
+    }
+
+    function saveDemoProfile(e) {
+      e.preventDefault();
+      state.user.loggedIn = true;
+      state.user.name = (document.getElementById('authNameInp')?.value || 'Guest').trim();
+      state.user.email = (document.getElementById('authEmailInp')?.value || '').trim();
+      state.user.phone = (document.getElementById('authPhoneInp')?.value || '').trim();
+      saveState();
+      updateHeaderBadges();
+      closeAuthModal();
+      showToast('OK');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModalBg')?.classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast-card';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeHotelModal();
+        closeBookingModal();
+        closeAuthModal();
+        closeLightbox();
+        closeMobileMenu();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      state = loadState();
+      document.documentElement.setAttribute('data-theme', state.theme || 'light');
+      const tBtn = document.getElementById('themeToggle');
+      if (tBtn) tBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const cSel = document.getElementById('currencySelector');
+      if (cSel) cSel.value = state.currency || 'USD';
+
+      const rtSel = document.getElementById('searchRoomTypeSelect');
+      if (rtSel) {
+        ROOM_TYPES_LIST.forEach((rt) => {
+          const opt = document.createElement('option');
+          opt.value = rt;
+          opt.textContent = rt;
+          rtSel.appendChild(opt);
+        });
+        rtSel.value = state.search.roomType || 'all';
+      }
+
+      const dInp = document.getElementById('searchDestInput');
+      if (dInp) dInp.value = state.search.q || '';
+      const ciInp = document.getElementById('checkInInput');
+      if (ciInp) ciInp.value = state.search.checkIn || todayISO(2);
+      const coInp = document.getElementById('checkOutInput');
+      if (coInp) coInp.value = state.search.checkOut || todayISO(5);
+      const adInp = document.getElementById('adultsInput');
+      if (adInp) adInp.value = state.search.adults || 2;
+      const chInp = document.getElementById('childrenInput');
+      if (chInp) chInp.value = state.search.children || 0;
+      const rmInp = document.getElementById('roomsInput');
+      if (rmInp) rmInp.value = state.search.rooms || 1;
+
+      syncLanguageControls();
+      applyI18N();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
